@@ -1,0 +1,17 @@
+# Hasil sampingan & file sementara
+*.zip
+*.pdf
+node_modules/
+npm_*/
+*_backup*.html
+~$*
+*.tmp
+.env
+.vercel/
+# Hasil unduhan dari dashboard
+IEU-CEPA_*.pptx
+IEU-CEPA_search.csv
+# Windows / macOS
+Thumbs.db
+desktop.ini
+.DS_Store

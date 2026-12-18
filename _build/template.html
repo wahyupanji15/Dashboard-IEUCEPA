@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEU CEPA Dashboard</title>
+<style>
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0f14; --surface: #161a22; --surface-2: #1e232d; --surface-3: #262c38;
+  --ink: #eef1f5; --ink-2: #9aa3b2; --grid: #2a303b; --axis: #475063;
+  --border: rgba(255,255,255,0.08);
+  --accent: #338ced; --accent-ink: #84b9f3; --accent-wash: rgba(51,140,237,0.14);
+  --s2: #e76624; --muted-bar: #5c6475;
+  --hero: linear-gradient(120deg, #0f2a4d 0%, #10213a 45%, #0d1a24 100%);
+  --warn-bg: rgba(251,179,21,0.12); --warn-ink: #fbd27a;
+  --good: #53c556;
+  --shadow: 0 1px 0 rgba(255,255,255,0.03), 0 8px 24px rgba(0,0,0,0.25);
+  --ramp: #0e3d7e,#1757ac,#2370cd,#338ced,#6aabf1,#9dc8f7,#cce3fd;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f4f6f9; --surface: #ffffff; --surface-2: #f1f3f6; --surface-3: #e8ebf0;
+  --ink: #191919; --ink-2: #5f6673; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.09);
+  --accent: #257de0; --accent-ink: #1757ac; --accent-wash: #e8f1fc;
+  --s2: #f47230; --muted-bar: #9c9c9c;
+  --hero: linear-gradient(120deg, #1757ac 0%, #2370cd 55%, #257de0 100%);
+  --warn-bg: #fff6e0; --warn-ink: #7a5200;
+  --good: #006c10;
+  --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(20,30,50,0.06);
+  --ramp: #cce3fd,#9dc8f7,#6aabf1,#338ced,#2370cd,#1757ac,#0e3d7e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.45; }
+.hero { background: var(--hero); color: #fff; padding: 18px 28px 0; position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.hrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+h1 { font-size: 19px; margin: 0; font-weight: 680; letter-spacing: -0.01em; }
+.hsub { color: rgba(255,255,255,.78); font-size: 12.5px; }
+.spacer { flex: 1; }
+.seg { display: inline-flex; background: rgba(255,255,255,.12); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { border: none; background: none; color: rgba(255,255,255,.85); font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: #fff; color: #10213a; font-weight: 620; }
+.seg.inner { background: var(--surface-2); }
+.seg.inner button { color: var(--ink-2); }
+.seg.inner button.on { background: var(--accent); color: #fff; }
+nav { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; }
+nav button { background: none; border: none; padding: 9px 14px 11px; font: inherit; color: rgba(255,255,255,.75); cursor: pointer; white-space: nowrap; border-radius: 9px 9px 0 0; }
+nav button[aria-selected="true"] { color: var(--ink); background: var(--page); font-weight: 620; }
+nav button:hover:not([aria-selected="true"]) { color: #fff; background: rgba(255,255,255,.08); }
+main { max-width: 1320px; margin: 0 auto; padding: 22px 28px 40px; }
+section.tab { display: none; } section.tab.active { display: block; animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.card h2 { font-size: 15.5px; margin: 0 0 4px; font-weight: 640; }
+.card .desc { color: var(--ink-2); font-size: 12.5px; margin: 0 0 14px; }
+.chead { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.chead > div:first-child { flex: 1; min-width: 240px; }
+.grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.kpi.alt::before { background: var(--s2); }
+.kpi.mute::before { background: var(--muted-bar); }
+.kpi .v { font-size: 27px; font-weight: 680; letter-spacing: -0.02em; }
+.kpi .l { color: var(--ink); font-size: 12.5px; margin-top: 2px; }
+.kpi .n { color: var(--ink-2); font-size: 11.5px; margin-top: 4px; }
+.stack { display: flex; gap: 2px; border-radius: 5px; overflow: hidden; margin: 6px 0 12px; }
+.stack div { min-width: 3px; }
+.hatch { background-color: var(--surface-3); background-image: repeating-linear-gradient(45deg, var(--ink-2) 0 1.5px, transparent 1.5px 6px); }
+.kpi.hx::before { background-color: var(--surface-3); background-image: repeating-linear-gradient(45deg, var(--ink-2) 0 1.5px, transparent 1.5px 6px); }
+.implg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; }
+.implg .it { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; }
+.implg i { width: 13px; height: 13px; border-radius: 3px; flex: none; margin-top: 5px; }
+.implg b { display: block; font-size: 20px; font-weight: 680; letter-spacing: -0.02em; }
+td .stack { margin: 4px 0 0; }
+.delta-up { color: var(--good); font-weight: 600; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+input[type="search"], input[type="number"], select { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; }
+input[type="search"]:focus, select:focus, input[type="number"]:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+input[type="search"] { min-width: 320px; flex: 1; }
+input[type="range"] { accent-color: var(--accent); width: 260px; }
+label.chk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+button.btn { font: inherit; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); border-radius: 9px; padding: 8px 13px; cursor: pointer; }
+button.btn:hover { background: var(--surface-3); }
+.yearbox { display: inline-flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 10px; padding: 7px 13px; }
+.yearbox b { min-width: 60px; display: inline-block; color: var(--accent-ink); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-size: 11.5px; color: var(--ink-2); font-weight: 620; position: sticky; top: 0; background: var(--surface); text-transform: uppercase; letter-spacing: .03em; z-index: 1; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.code { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--accent-ink); }
+tbody tr.click { cursor: pointer; } tbody tr.click:hover { background: var(--accent-wash); }
+.tablewrap { max-height: 640px; overflow: auto; border: 1px solid var(--grid); border-radius: 10px; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px; background: var(--surface-3); color: var(--ink); white-space: nowrap; font-weight: 560; }
+.pill.x { color: var(--ink-2); }
+.pill.free { background: var(--accent-wash); color: var(--accent-ink); }
+.muted { color: var(--ink-2); } .small { font-size: 12px; }
+.trunc { max-width: 440px; }
+.note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 9px 13px; font-size: 12.5px; margin: 8px 0; }
+.heat { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.heat div { aspect-ratio: 1.6; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-variant-numeric: tabular-nums; cursor: pointer; font-weight: 560; transition: transform .08s; }
+.heat div:hover { outline: 2px solid var(--ink); transform: scale(1.06); }
+.heat div.empty { background: transparent; cursor: default; border: 1px dashed var(--grid); color: var(--ink-2); font-weight: 400; }
+.heat div.empty:hover { outline: none; transform: none; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); margin-top: 12px; flex-wrap: wrap; }
+.legend .ramp { display: flex; height: 10px; width: 200px; border-radius: 3px; overflow: hidden; }
+.legend .ramp span { flex: 1; }
+.lg { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 12px; color: var(--ink-2); }
+.lg i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+#tip { position: fixed; pointer-events: none; background: var(--surface-3); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 8px 26px rgba(0,0,0,.3); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; z-index: 100; display: none; max-width: 340px; }
+svg text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+svg .gridl { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+.drawer { position: fixed; top: 0; right: 0; height: 100vh; width: min(640px, 100vw); background: var(--surface); border-left: 1px solid var(--border); box-shadow: -12px 0 40px rgba(0,0,0,.35); z-index: 50; overflow-y: auto; padding: 22px 24px 40px; transform: translateX(105%); transition: transform .2s ease; }
+.drawer.open { transform: none; }
+.drawer h3 { margin: 0 0 4px; font-size: 18px; font-family: ui-monospace, Consolas, monospace; color: var(--accent-ink); }
+.drawer h4 { margin: 20px 0 8px; font-size: 11.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
+.rule { background: var(--surface-2); border-radius: 10px; padding: 11px 13px; margin-bottom: 8px; border-left: 3px solid var(--accent); }
+.rule .hs { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.ccard { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; cursor: pointer; transition: border-color .12s, transform .12s; }
+.ccard:hover { border-color: var(--accent); transform: translateY(-2px); }
+.ccard h3 { margin: 0; font-size: 14.5px; }
+.ccard .codes { font-size: 11px; color: var(--ink-2); font-family: ui-monospace, Consolas, monospace; margin: 3px 0 10px; }
+.ccard .big { font-size: 22px; font-weight: 680; letter-spacing: -0.02em; }
+.bar { height: 7px; background: var(--surface-3); border-radius: 4px; overflow: hidden; margin: 5px 0 9px; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12.5px; }
+.stats b { font-variant-numeric: tabular-nums; text-align: right; }
+.two { display: grid; grid-template-columns: 270px 1fr; gap: 16px; }
+.chlist { max-height: 680px; overflow: auto; border: 1px solid var(--grid); border-radius: 10px; }
+.chlist button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 7px 11px; font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--grid); }
+.chlist button:hover, .chlist button.on { background: var(--accent-wash); }
+.chlist .sec { font-size: 10.5px; font-weight: 680; color: var(--ink-2); padding: 9px 11px 4px; text-transform: uppercase; background: var(--surface-2); letter-spacing: .04em; }
+.doclist a { color: var(--accent-ink); text-decoration: none; } .doclist a:hover { text-decoration: underline; }
+dl.gloss { display: grid; grid-template-columns: 160px 1fr; gap: 8px 14px; margin: 0; font-size: 13px; }
+dl.gloss dt { font-weight: 640; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--accent-ink); }
+dl.gloss dd { margin: 0; }
+.close { position: absolute; top: 16px; right: 18px; }
+a { color: var(--accent-ink); }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.minibars { display: flex; gap: 12px; align-items: flex-end; height: 96px; margin: 6px 0; }
+.minibars div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11.5px; color: var(--ink-2); }
+.minibars span.b { width: 100%; max-width: 70px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.minibars span.v { color: var(--ink); font-weight: 600; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+footer { color: var(--ink-2); font-size: 12px; margin-top: 8px; padding: 16px 20px 30px; border-top: 1px solid var(--grid); }
+.srcline { font-size: 11px; color: var(--ink-2); margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--grid); }
+.kpis + .srcline { border-top: none; margin: -10px 0 18px; padding-top: 0; }
+[hidden] { display: none !important; }
+#modes { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+#modes button { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.07); color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 15px; border-radius: 999px; cursor: pointer; }
+#modes button:hover { background: rgba(255,255,255,.16); }
+#modes button.on { background: #fff; color: #10213a; border-color: #fff; }
+#tabs { margin-top: 10px; }
+#homeLink { cursor: pointer; }
+.homehero { padding: 14px 4px 18px; } .homehero h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.02em; } .homehero p { color: var(--ink-2); margin: 0; }
+.homegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.hcard { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 22px 18px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; min-height: 210px; }
+.hcard:hover { transform: translateY(-3px); border-color: var(--accent); }
+.hcard .hic { width: 42px; height: 42px; border-radius: 12px; background: var(--accent-wash); color: var(--accent-ink); display: grid; place-items: center; font-size: 20px; }
+.hcard .ht { font-size: 18px; font-weight: 680; } .hcard .hd { color: var(--ink-2); font-size: 13px; flex: 1; } .hcard .hs { font-size: 12.5px; font-weight: 600; color: var(--accent-ink); } .hcard .ho { font-size: 12.5px; color: var(--ink-2); }
+.dirban { border-radius: 10px; padding: 9px 14px; margin-bottom: 16px; font-size: 13px; font-weight: 560; border-left: 4px solid var(--accent); background: var(--accent-wash); color: var(--ink); }
+.dirban.id { border-left-color: var(--s2); background: rgba(231,102,36,0.12); }
+ul.keypts { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 13.5px; } ul.keypts li { margin-bottom: 6px; }
+footer h5 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+footer ol { margin: 0; padding-left: 18px; line-height: 1.6; }
+footer .credit { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); text-align: center; color: var(--ink); }
+footer .disc { margin-top: 10px; font-style: italic; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } input[type="search"] { min-width: 0; width: 100%; } main { padding: 14px; } .hero { padding: 12px 14px 0; position: static; } .g2 { grid-template-columns: 1fr; } }
+@media print { .hero nav, .controls, .drawer { display: none; } .hero { position: static; } section.tab { display: block; page-break-after: always; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hrow">
+    <div class="logo">ID·EU</div>
+    <div id="homeLink"><h1 data-i="title"></h1><div class="hsub" data-i="x_sub"></div></div>
+    <span class="spacer"></span>
+    <span class="hsub" id="builtinfo"></span>
+    <div class="seg" id="langSeg"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
+    <div class="seg" id="themeSeg"><button data-theme="dark" data-i="dark"></button><button data-theme="light" data-i="light"></button></div>
+  </div>
+  <nav id="modes"><button data-m="exec" data-i="m_exec"></button><button data-m="eu" data-i="m_eu"></button><button data-m="id" data-i="m_id"></button><button data-m="ppt" data-i="m_ppt"></button></nav>
+  <nav role="tablist" id="tabs" hidden>
+    <button role="tab" data-tab="ringkasan" aria-selected="true" data-i="tab1"></button>
+    <button role="tab" data-tab="cari" data-i="tab2"></button>
+    <button role="tab" data-tab="simulasi" data-i="tab3"></button>
+    <button role="tab" data-tab="unggulan" data-i="tab4"></button>
+    <button role="tab" data-tab="roo" data-i="tab5"></button>
+    <button role="tab" data-tab="teks" data-i="tab6"></button>
+    <button role="tab" data-tab="catatan" data-i="tab7"></button>
+  </nav>
+</header>
+
+<main>
+<div id="dirBanner"></div>
+<section class="tab active" id="tab-home"><div class="homehero"><h2 data-i="h_title"></h2><p data-i="h_desc"></p></div><div class="homegrid" id="homeCards"></div></section>
+<section class="tab" id="tab-exec">
+  <div class="kpis" id="xKpis"></div>
+  <div class="card"><h2 data-i="x_accTitle"></h2><p class="desc" data-i="x_accDesc"></p><div class="grid g2" id="xAccess"></div></div>
+  <div class="grid g2"><div class="card"><h2 data-i="x_trendTitle"></h2><p class="desc" data-i="x_trendDesc"></p><div id="xTrend"></div></div><div class="card"><h2 data-i="x_keyTitle"></h2><ul class="keypts" id="xKey"></ul></div></div>
+  <div class="card"><h2 data-i="x_cmpTitle"></h2><p class="desc" data-i="x_cmpDesc"></p><div class="tablewrap" style="max-height:none"><table id="xCmp"></table></div></div>
+  <div class="grid g2"><div class="card"><h2 data-i="x_topEU"></h2><div class="tablewrap" style="max-height:none"><table id="xTopEU"></table></div></div><div class="card"><h2 data-i="x_topID"></h2><div class="tablewrap" style="max-height:none"><table id="xTopID"></table></div></div></div>
+</section>
+<section class="tab" id="tab-ppt"><div class="grid g2"><div class="card"><h2 data-i="p_title"></h2><p class="desc" data-i="p_desc"></p>
+  <div class="controls" style="flex-direction:column;align-items:stretch;gap:12px"><label class="small muted"><span data-i="p_topic"></span><br><select id="pTopic" style="width:100%"></select></label>
+  <div id="pSectorRow" hidden style="display:flex;gap:10px;flex-wrap:wrap"><label class="small muted" style="flex:1"><span data-i="p_dir"></span><br><select id="pDir" style="width:100%"></select></label><label class="small muted" style="flex:2"><span data-i="p_item"></span><br><select id="pItem" style="width:100%"></select></label></div>
+  <div><button class="btn" id="pGo" style="background:var(--accent);color:#fff;border-color:var(--accent);font-weight:620;padding:10px 20px" data-i="p_go"></button> <span class="small muted" id="pStatus" style="margin-left:10px"></span></div></div>
+  <p class="small muted" data-i="p_note"></p></div>
+  <div class="card"><h2 data-i="p_outline"></h2><div id="pOutline" class="small" style="line-height:1.8"></div></div></div></section>
+<section class="tab" id="tab-ringkasan">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2 data-i="impTitle"></h2><p class="desc" data-i="impDesc"></p><div id="impactBar"></div>
+    <h2 style="font-size:14px;margin-top:20px" data-i="impTblTitle"></h2><p class="desc" data-i="impTblDesc"></p><div class="tablewrap" style="max-height:560px"><table id="impactTbl"></table></div></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="chead"><div><h2 data-i="stgTitle"></h2><p class="desc" data-i="stgDesc"></p></div>
+        <div class="seg inner" id="stgMode"><button data-m="value" class="on" data-i="byValue"></button><button data-m="lines" data-i="byLines"></button></div></div>
+      <div id="stagingChart"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="heatTitle"></h2>
+      <p class="desc" data-i="heatDesc"></p>
+      <div class="controls" style="margin-bottom:10px"><select id="heatMetric" aria-label="metric"></select></div>
+      <div class="heat" id="heat"></div>
+      <div class="legend" id="heatLegend"></div>
+    </div>
+  </div>
+  <div class="card"><div class="chead"><div><h2 data-i="topTitle"></h2><p class="desc" data-i="topDesc"></p></div><div class="seg inner" id="topMode"><button data-m="cn8" class="on" data-i="perCN8"></button><button data-m="hs4" data-i="perHS4"></button></div></div><div class="tablewrap" style="max-height:520px"><table id="topProd"></table></div></div>
+  <div class="card"><h2 data-i="chTitle"></h2><p class="desc" data-i="chDesc"></p><div class="tablewrap" style="max-height:440px"><table id="topCh"></table></div></div>
+</section>
+
+<section class="tab" id="tab-cari">
+  <div class="card">
+    <h2 data-i="srchTitle"></h2>
+    <p class="desc" data-i="srchDesc"></p>
+    <div class="controls">
+      <input type="search" id="q" data-ip="srchPh">
+      <select id="fStg"></select>
+      <select id="fCh"></select>
+      <select id="fSort"></select>
+      <label class="chk"><input type="checkbox" id="fPending"> <span data-i="onlyPending"></span></label>
+    </div>
+    <div class="controls">
+      <span class="yearbox"><span data-i="rateAt"></span> <b id="yLbl1">T+0</b><input type="range" min="0" max="15" value="0" id="yr1"></span>
+      <span class="muted small" id="resCount"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="exportBtn" data-i="download"></button>
+    </div>
+    <div class="tablewrap"><table id="resTable"></table></div>
+    <div style="margin-top:10px"><button class="btn" id="moreBtn" data-i="more"></button></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-simulasi">
+  <div class="card">
+    <div class="controls" style="margin-bottom:14px">
+      <span class="yearbox"><span data-i="year"></span> <b id="yLbl2">T+0</b><input type="range" min="0" max="15" value="0" id="yr2"></span>
+      <label class="muted small"><span data-i="eifLbl"></span> <input type="number" id="eifYear" min="2025" max="2040" placeholder="2027" style="width:100px"></label>
+      <span class="muted small" data-i="eifHint"></span>
+    </div>
+    <div class="kpis" id="simKpis" style="margin-bottom:0"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2 data-i="simFreeTitle"></h2><p class="desc" data-i="simFreeDesc"></p><div id="lineFree"></div></div>
+    <div class="card"><h2 data-i="simDutyTitle"></h2><p class="desc" data-i="simDutyDesc"></p><div id="lineDuty"></div></div>
+  </div>
+  <div class="card"><h2 data-i="secTitle"></h2><p class="desc" data-i="secDesc"></p><div class="tablewrap" style="max-height:none"><table id="secTable"></table></div></div>
+</section>
+
+<section class="tab" id="tab-unggulan">
+  <div class="card"><h2 data-i="cardsTitle"></h2><p class="desc" data-i="cardsDesc"></p><div class="cards" id="cards"></div></div>
+</section>
+
+<section class="tab" id="tab-roo">
+  <div class="kpis" id="rooKpis"></div>
+  <div class="card">
+    <h2 data-i="psrTitle"></h2>
+    <p class="desc" data-i="psrDesc"></p>
+    <div class="two">
+      <div class="chlist" id="chList"></div>
+      <div>
+        <div class="controls"><input type="search" id="rq" data-ip="psrPh"></div>
+        <div id="secNote"></div>
+        <div class="tablewrap"><table id="psrTable"></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2 data-i="glossTitle"></h2><p class="desc" data-i="glossDesc"></p><dl class="gloss" id="gloss"></dl></div>
+    <div class="card">
+      <h2 data-i="quotaTitle"></h2>
+      <div class="tablewrap" style="max-height:none"><table id="quotaTable"></table></div>
+      <h2 style="margin-top:18px" data-i="cumTitle"></h2>
+      <p class="desc" data-i="cumDesc"></p>
+      <div class="tablewrap" style="max-height:none"><table id="cumTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-teks">
+  <div class="card">
+    <h2 data-i="docTitle"></h2>
+    <p class="desc" data-i="docDesc"></p>
+    <div class="controls"><input type="search" id="dq" data-ip="docPh"></div>
+    <div id="docWarn"></div><table class="doclist" id="docTable"></table>
+  </div>
+</section>
+
+<section class="tab" id="tab-catatan"><div class="card" id="metodologi"></div></section>
+<footer id="footer"></footer>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div id="tip"></div>
+
+<script>/*__PPTXGEN__*/</script>
+<script>
+const D = /*__DATA__*/null;
+
+/* ================= I18N ================= */
+const I18N = {
+ id: {
+  title: 'Dashboard IEU CEPA', subtitle: 'Tarif EU untuk barang asal Indonesia, Rules of Origin, dan ekspor Indonesia ke EU',
+  dark: 'Gelap', light: 'Terang', tab1: 'Ringkasan', tab2: 'Cari Produk', tab3: 'Simulasi Tahun', tab4: 'Komoditas Unggulan', tab5: 'Rules of Origin', tab6: 'Teks Perjanjian', tab7: 'Catatan Metodologi',
+  dataAsOf: 'Data dibangun', stgTitle: 'Kategori staging', stgDesc: 'Sebaran nilai ekspor atau jumlah pos per kategori penghapusan bea. Kategori (EP) digabung ke induknya; varian TRQ digabung.',
+  byLines: 'Jumlah pos', byValue: 'Nilai ekspor', heatTitle: 'Peta 97 bab HS', heatDesc: 'Klik satu bab untuk membuka pos-posnya; arahkan kursor untuk detail.',
+  mExp: 'Nilai ekspor {y} (skala akar)', mPend: 'Jumlah pos yang belum bebas bea di T+0', mFree: '% pos bebas bea di T+0', mMfn: 'Rata-rata MFN ad valorem (%)',
+  noLines: 'kotak putus-putus: tidak ada pos', topTitle: '20 produk ekspor terbesar ke EU', topDesc: 'Nilai impor EU dari Indonesia tahun {y}, per pos CN8 atau dijumlah per HS4 (4 digit). Klik baris untuk detail.', perCN8: 'Per CN8', perHS4: 'Per HS4', thHs4: 'HS4', thVf0: 'Nilai bebas T+0', thStgs: 'Kategori', thTopLine: 'Pos CN8 terbesar',
+  chTitle: 'Bab dengan nilai ekspor terbesar yang belum langsung bebas bea', chDesc: 'Nilai ekspor {y} pada pos yang belum 0% saat perjanjian berlaku (B3–D, TRQ, X).',
+  srchTitle: 'Cari pos tarif', srchDesc: 'Ketik kode HS/CN (mis. 1511 atau 0306 1604) atau kata kunci Indonesia/Inggris (mis. udang, coffee, sepatu kulit). Klik baris untuk detail.',
+  srchPh: 'Kode HS atau kata kunci…', allStg: 'Semua kategori', allCh: 'Semua bab', sortVal: 'Urut: nilai ekspor ↓', sortCode: 'Urut: kode HS ↑', onlyPending: 'Hanya yang belum 0% saat berlaku',
+  rateAt: 'Tarif pada', download: 'Unduh hasil (CSV)', more: 'Tampilkan lebih banyak', found: '{n} pos · ekspor {y}: {v}',
+  thCode: 'CN 2023', thDesc: 'Uraian', thMfn: 'MFN dasar', thStg: 'Kategori', thRate: 'Tarif {k}', thFreeAt: 'Bebas di', thPsr: 'Tipe PSR', thExp: 'Ekspor {y}', thChg: 'Δ thn lalu', thSave: 'Bea MFN dihapus/thn (T+0)',
+  already0: 'sudah 0 (MFN)', inQuota: 'dalam kuota', never: 'tidak', checkManual: 'cek manual', seeRule: 'lihat aturan',
+  year: 'Tahun', eifLbl: 'Tahun berlaku (opsional):', eifHint: 'Kalau diisi, label T+n berubah jadi tahun kalender.',
+  simFreeTitle: 'Porsi yang sudah bebas bea', simFreeDesc: 'Persentase pos tarif dan persentase nilai ekspor yang sudah 0%. TRQ dan X dihitung belum bebas. Sumbu Y tidak mulai dari 0.',
+  simDutyTitle: 'Estimasi bea masuk atas ekspor Indonesia', simDutyDesc: 'Nilai ekspor {y} × tarif tahun itu, hanya pos ad valorem. Garis putus-putus = bea pada tarif MFN.',
+  serPos: '% pos tarif', serVal: '% nilai ekspor', serDuty: 'Bea masuk (CEPA)', mfnRef: 'MFN',
+  secTitle: 'Per bagian (Section) HS pada tahun terpilih', secDesc: 'Persentase pos dan nilai ekspor yang sudah 0%.',
+  thSec: 'Section', thSecDesc: 'Uraian', thLines: 'Pos', thFree0: 'Pos bebas T+0', thFreeK: 'Pos bebas {k}', thValFreeK: 'Nilai bebas {k}',
+  kFreeLines: 'pos bebas bea pada {k}', kFreeVal: 'nilai ekspor bebas bea pada {k}', kDuty: 'estimasi bea masuk pada {k}', kSave: 'estimasi bea yang dihapus per tahun pada {k}', kSaveN: 'dibanding tarif MFN, nilai ekspor {y}',
+  cardsTitle: 'Komoditas unggulan ekspor Indonesia', cardsDesc: 'Diurutkan menurut nilai ekspor {y}. Pengelompokan HS bersifat ilustratif (ubah di PRESETS dalam kode). Klik kartu untuk membuka posnya.',
+  cExp: 'Ekspor ke EU {y}', cFree0: 'Nilai bebas bea saat berlaku', cMfn: 'Rata-rata MFN (pos >0)', cLongest: 'Paling lama bebas bea', cTrqX: 'Pos TRQ / X', cPsr: 'Tipe PSR dominan', cSave: 'Bea MFN dihapus/thn (T+0)', cShare: 'dari total ekspor',
+  psrTitle: 'Product-Specific Rules (Annex 3-B)', psrDesc: 'Pilih bab di kiri atau cari teks aturan (mis. MaxNOM, wholly obtained, CTH).', psrPh: 'Cari kode HS atau teks aturan…', allChapters: 'Semua bab',
+  thHs: 'HS (2022)', thRule: 'Aturan', thNLines: 'Pos tarif', subRows: '(rincian di baris ↳ di bawahnya)',
+  glossTitle: 'Istilah dalam aturan PSR', glossDesc: 'Penjelasan ringkas; definisi hukumnya ada di Bab 3 dan Annex 3-A.',
+  quotaTitle: 'Appendix 3-B-1: kuota aturan alternatif', cumTitle: 'Appendix 3-B-2: kumulasi dengan negara ketiga', cumDesc: 'Produk yang boleh memakai bahan dari negara tersebut dan tetap dihitung originating (lihat syarat di Bab 3).',
+  thProduct: 'Produk', thAlt: 'Aturan alternatif', thQuota: 'Kuota/thn (ton)', thCountry: 'Negara',
+  rk1: 'baris aturan PSR', rk2: 'aturan memuat MaxNOM', rk3: 'aturan memuat CTH', rk4: 'aturan memuat wholly obtained', rk5: 'pos tarif terpetakan ke PSR', rk6: 'nilai ekspor terpetakan ke PSR',
+  docTitle: 'Navigator teks perjanjian', docDesc: 'Daftar bab dan lampiran IEU CEPA serta Investment Protection Agreement. Teks lengkapnya dibuka di situs resmi Komisi Eropa.', docLinkNote: 'Teks resmi semua bab, lampiran, dan protokol tersedia di halaman Komisi Eropa (DG Trade): EU-Indonesia agreements, Text of the agreements.', docOpen: 'Buka teks perjanjian', docPh: 'Cari judul bab…', noDoc: 'Tidak ada dokumen yang cocok.',
+  gCEPA: 'Perjanjian CEPA: bab & annex', gProt: 'Protokol', gIPA: 'Investment Protection Agreement', chap: 'Bab',
+  k1: 'ekspor Indonesia ke EU {y}', k1n: 'dibanding {p}', k2: 'nilai ekspor bebas bea saat berlaku', k2n: 'dari nilai ekspor yang cocok dengan pos tarif', k3: 'bea MFN yang dihapus per tahun di T+0', k3n: 'estimasi kasar vs MFN; lihat Catatan Metodologi',
+  k4: 'pos tarif langsung 0% (A)', k4n: '{n} dari {t} pos CN8', k5: 'ekspor masih menunggu staging', k5n: 'pos B3, B5, B7, C, D', k6: 'ekspor di pos TRQ / X', k6n: 'tidak turun lewat staging',
+  dChapter: 'Bab', dMfn: 'MFN dasar', dStg: 'Kategori staging', dFull: 'Bebas bea penuh', dMargin: 'Margin preferensi di T+0', dPts: 'poin persen', dTrq: 'hanya dalam kuota TRQ', dExcl: 'tidak (dikecualikan)',
+  dExport: 'Ekspor Indonesia ke EU (Eurostat)', dDuty: 'Estimasi bea per tahun: MFN {a} → CEPA T+0 {b}', dNoTrade: 'Tidak ada impor EU dari Indonesia tercatat untuk kode ini ({ys}).',
+  dModal: 'Bunyi modalitas (teks asli)', dPath: 'Jalur penurunan tarif (% dari tarif dasar)', dTable: 'Tabel tahun per tahun', dRemain: 'Sisa', dRoo: 'Rules of Origin (Annex 3-B)',
+  dUnmapped: 'Kode ini tidak terpetakan otomatis ke Annex 3-B (kemungkinan beda nomenklatur HS 2022 atau celah di Excel PSR). Cek manual di tab Rules of Origin, Bab {c}.',
+  dSecNote: 'Catatan {s}', dQuota: 'Appendix 3-B-1: aturan alternatif {r} berlaku untuk kuota tahunan {q} ton ({p}).', dCum: 'Appendix 3-B-2: kumulasi dimungkinkan dengan {c}.', dSource: 'Sumber: Appendix 2-A-1, Annex 3-B, Eurostat Comext DS-045409. Rujuk teks hukum asli untuk keperluan resmi.', close: 'Tutup',
+  trqMod: 'Kuota tarif (TRQ). Volume dan syarat kuota diatur di Annex 2-A Section C; di luar kuota tarif tetap MFN.', rateFrac: '{p}% × tarif dasar', epZero: '0% + entry price', clickOpen: 'Klik untuk membuka daftar pos',
+  lines: 'pos', freeT0: 'bebas di T+0', pendingT0: 'Nilai belum bebas T+0', pendingT0s: 'belum bebas di T+0', avgMfn: 'Rata-rata MFN ad valorem', exportsY: 'Ekspor {y}', trqHint: 'Kuota tarif: lihat Annex 2-A Section C',
+  k2a: 'nilai ekspor yang MFN-nya sudah 0%', k2an: 'tanpa CEPA pun sudah bebas bea', k2b: 'nilai ekspor baru bebas bea karena CEPA di T+0', k2bn: 'kategori A dengan MFN > 0',
+  impTitle: 'Dampak riil CEPA: mana yang benar-benar turun karena CEPA', impDesc: 'Nilai ekspor {y} dibagi menurut status bea: MFN sudah 0% (CEPA tidak mengubah apa pun), baru 0% karena CEPA saat berlaku, turun bertahap, dan tetap MFN/kuota. Penyebut: ekspor yang cocok dengan pos tarif. Dibandingkan dengan MFN; produk yang sekarang sudah dapat GSP manfaat tambahannya bisa lebih kecil.',
+  imp_mfn0: 'MFN sudah 0% (tanpa dampak CEPA)', imp_cepa0: 'baru 0% karena CEPA di T+0', imp_stage: 'turun bertahap karena CEPA (B3–D)', imp_none: 'tetap MFN / kuota (TRQ, X)',
+  impTblTitle: 'Produk (HS4) dengan penurunan tarif riil karena CEPA terbesar', impTblDesc: 'Diurutkan menurut nilai ekspor {y} yang tarifnya turun karena CEPA (langsung atau bertahap). Klik baris untuk membuka pos-posnya.',
+  thMix: 'Komposisi', thMfn0: 'MFN sudah 0%', thCepa0: 'Baru 0% (T+0)', thStage: 'Bertahap', thSave0: 'Bea dihapus/thn T+0', thSaveF: 'Bea dihapus/thn setelah staging',
+  k5: 'nilai ekspor turun bertahap (staging)', k6: 'nilai ekspor tetap MFN / kuota',
+  dl: 'Unduh', docWarn: 'File HTML ini tidak dibuka dari folder aslinya (FULL TEXT IEU CEPA\\Dashboard), jadi tautan PDF kemungkinan tidak berfungsi. Buka file dari folder tersebut, atau minta versi dashboard yang PDF-nya sudah disertakan.',
+  footer: 'Sumber: Teks IEU CEPA (Appendix 2-A-1, Annex 3-B) · Eurostat Comext DS-045409 (impor EU27 dari Indonesia). Alat bantu analisis, bukan teks hukum.',
+ },
+ en: {
+  title: 'IEU CEPA Dashboard', subtitle: 'EU tariffs on Indonesian-origin goods, Rules of Origin, and Indonesian exports to the EU',
+  dark: 'Dark', light: 'Light', tab1: 'Overview', tab2: 'Product Search', tab3: 'Year Simulation', tab4: 'Key Commodities', tab5: 'Rules of Origin', tab6: 'Agreement Text', tab7: 'Methodology',
+  dataAsOf: 'Built', stgTitle: 'Staging categories', stgDesc: 'Export value or tariff lines by duty-elimination category. (EP) categories are merged into their parent; TRQ variants are combined.',
+  byLines: 'Tariff lines', byValue: 'Export value', heatTitle: 'Map of the 97 HS chapters', heatDesc: 'Click a chapter to open its lines; hover for details.',
+  mExp: 'Export value {y} (square-root scale)', mPend: 'Lines not duty-free at T+0', mFree: '% of lines duty-free at T+0', mMfn: 'Average ad valorem MFN (%)',
+  noLines: 'dashed box: no tariff lines', topTitle: 'Top 20 export products to the EU', topDesc: 'EU imports from Indonesia in {y}, per CN8 line or summed per HS4 (4-digit). Click a row for details.', perCN8: 'Per CN8', perHS4: 'Per HS4', thHs4: 'HS4', thVf0: 'Value free T+0', thStgs: 'Categories', thTopLine: 'Largest CN8 line',
+  chTitle: 'Chapters with the largest exports not duty-free at entry into force', chDesc: '{y} export value in lines that are not 0% at entry into force (B3–D, TRQ, X).',
+  srchTitle: 'Search tariff lines', srchDesc: 'Type an HS/CN code (e.g. 1511 or 0306 1604) or an English/Indonesian keyword (e.g. shrimp, coffee, leather footwear). Click a row for details.',
+  srchPh: 'HS code or keyword…', allStg: 'All categories', allCh: 'All chapters', sortVal: 'Sort: export value ↓', sortCode: 'Sort: HS code ↑', onlyPending: 'Only lines not 0% at entry into force',
+  rateAt: 'Rate in', download: 'Download results (CSV)', more: 'Show more', found: '{n} lines · exports {y}: {v}',
+  thCode: 'CN 2023', thDesc: 'Description', thMfn: 'Base MFN', thStg: 'Category', thRate: 'Rate {k}', thFreeAt: 'Duty-free in', thPsr: 'PSR type', thExp: 'Exports {y}', thChg: 'Δ prev. yr', thSave: 'MFN duty removed/yr (T+0)',
+  already0: 'already 0 (MFN)', inQuota: 'in-quota', never: 'no', checkManual: 'check manually', seeRule: 'see rule',
+  year: 'Year', eifLbl: 'Entry-into-force year (optional):', eifHint: 'If set, T+n labels become calendar years.',
+  simFreeTitle: 'Share already duty-free', simFreeDesc: 'Share of tariff lines and of export value at 0%. TRQ and X count as not duty-free. Y-axis does not start at 0.',
+  simDutyTitle: 'Estimated duties on Indonesian exports', simDutyDesc: '{y} export value × that year\'s rate, ad valorem lines only. Dashed line = duty at MFN rates.',
+  serPos: '% of tariff lines', serVal: '% of export value', serDuty: 'Duty (CEPA)', mfnRef: 'MFN',
+  secTitle: 'By HS section in the selected year', secDesc: 'Share of lines and of export value at 0%.',
+  thSec: 'Section', thSecDesc: 'Description', thLines: 'Lines', thFree0: 'Lines free T+0', thFreeK: 'Lines free {k}', thValFreeK: 'Value free {k}',
+  kFreeLines: 'of lines duty-free in {k}', kFreeVal: 'of export value duty-free in {k}', kDuty: 'estimated duties in {k}', kSave: 'estimated duty removed per year in {k}', kSaveN: 'vs MFN rates, {y} export values',
+  cardsTitle: 'Indonesia\'s key export commodities', cardsDesc: 'Sorted by {y} export value. HS groupings are illustrative (edit PRESETS in the code). Click a card to open its lines.',
+  cExp: 'Exports to the EU {y}', cFree0: 'Value duty-free at entry into force', cMfn: 'Average MFN (lines >0)', cLongest: 'Longest to duty-free', cTrqX: 'TRQ / X lines', cPsr: 'Dominant PSR type', cSave: 'MFN duty removed/yr (T+0)', cShare: 'of total exports',
+  psrTitle: 'Product-Specific Rules (Annex 3-B)', psrDesc: 'Pick a chapter on the left or search rule text (e.g. MaxNOM, wholly obtained, CTH).', psrPh: 'Search HS code or rule text…', allChapters: 'All chapters',
+  thHs: 'HS (2022)', thRule: 'Rule', thNLines: 'Tariff lines', subRows: '(details in the ↳ rows below)',
+  glossTitle: 'Terms used in PSRs', glossDesc: 'Short explanations; legal definitions are in Chapter 3 and Annex 3-A.',
+  quotaTitle: 'Appendix 3-B-1: alternative-rule quotas', cumTitle: 'Appendix 3-B-2: cumulation with third countries', cumDesc: 'Products that may use materials from the listed countries and still count as originating (see conditions in Chapter 3).',
+  thProduct: 'Product', thAlt: 'Alternative rule', thQuota: 'Quota/yr (t)', thCountry: 'Countries',
+  rk1: 'PSR rows', rk2: 'rules with MaxNOM', rk3: 'rules with CTH', rk4: 'rules with wholly obtained', rk5: 'of tariff lines mapped to a PSR', rk6: 'of export value mapped to a PSR',
+  docTitle: 'Agreement text navigator', docDesc: 'List of the chapters and annexes of the IEU CEPA and the Investment Protection Agreement. The full texts open on the official European Commission website.', docLinkNote: 'The official texts of all chapters, annexes and protocols are on the European Commission (DG Trade) page: EU-Indonesia agreements, Text of the agreements.', docOpen: 'Open the agreement texts', docPh: 'Search chapter titles…', noDoc: 'No matching documents.',
+  gCEPA: 'CEPA: chapters & annexes', gProt: 'Protocols', gIPA: 'Investment Protection Agreement', chap: 'Ch.',
+  k1: 'Indonesian exports to the EU, {y}', k1n: 'vs {p}', k2: 'of export value duty-free at entry into force', k2n: 'of exports matched to tariff lines', k3: 'MFN duty removed per year at T+0', k3n: 'rough estimate vs MFN; see Methodology',
+  k4: 'of tariff lines at 0% immediately (A)', k4n: '{n} of {t} CN8 lines', k5: 'exports still in staging', k5n: 'lines in B3, B5, B7, C, D', k6: 'exports in TRQ / X lines', k6n: 'no staged elimination',
+  dChapter: 'Chapter', dMfn: 'Base MFN', dStg: 'Staging category', dFull: 'Fully duty-free', dMargin: 'Preference margin at T+0', dPts: 'percentage points', dTrq: 'only within the TRQ', dExcl: 'no (excluded)',
+  dExport: 'Indonesian exports to the EU (Eurostat)', dDuty: 'Estimated duty per year: MFN {a} → CEPA T+0 {b}', dNoTrade: 'No EU imports from Indonesia recorded for this code ({ys}).',
+  dModal: 'Modality wording (original)', dPath: 'Tariff reduction path (% of base rate)', dTable: 'Year-by-year table', dRemain: 'Remaining', dRoo: 'Rules of Origin (Annex 3-B)',
+  dUnmapped: 'This code is not automatically mapped to Annex 3-B (likely an HS 2022 nomenclature difference or a gap in the PSR Excel). Check Chapter {c} in the Rules of Origin tab.',
+  dSecNote: 'Note to {s}', dQuota: 'Appendix 3-B-1: alternative rule {r} applies to an annual quota of {q} t ({p}).', dCum: 'Appendix 3-B-2: cumulation possible with {c}.', dSource: 'Sources: Appendix 2-A-1, Annex 3-B, Eurostat Comext DS-045409. Refer to the legal text for official use.', close: 'Close',
+  trqMod: 'Tariff-rate quota (TRQ). Volumes and conditions are in Annex 2-A Section C; out-of-quota rate stays at MFN.', rateFrac: '{p}% × base rate', epZero: '0% + entry price', clickOpen: 'Click to open the lines',
+  lines: 'lines', freeT0: 'duty-free at T+0', pendingT0: 'Value not free at T+0', pendingT0s: 'not duty-free at T+0', avgMfn: 'Average ad valorem MFN', exportsY: 'Exports {y}', trqHint: 'Tariff-rate quota: see Annex 2-A Section C',
+  k2a: 'of exports where MFN is already 0%', k2an: 'duty-free even without CEPA', k2b: 'of exports newly duty-free via CEPA at T+0', k2bn: 'category A with MFN > 0',
+  impTitle: 'Real CEPA impact: what actually falls because of CEPA', impDesc: '{y} exports split by duty status: MFN already 0% (CEPA changes nothing), newly 0% via CEPA at entry into force, phased down, and staying MFN/quota. Denominator: exports matched to tariff lines. Compared with MFN; for products already under GSP the added benefit may be smaller.',
+  imp_mfn0: 'MFN already 0% (no CEPA effect)', imp_cepa0: 'newly 0% via CEPA at T+0', imp_stage: 'phased down via CEPA (B3–D)', imp_none: 'stays MFN / quota (TRQ, X)',
+  impTblTitle: 'Products (HS4) with the largest real tariff cuts from CEPA', impTblDesc: 'Sorted by {y} export value whose tariff falls because of CEPA (immediately or phased). Click a row to open its lines.',
+  thMix: 'Mix', thMfn0: 'MFN already 0%', thCepa0: 'Newly 0% (T+0)', thStage: 'Phased', thSave0: 'Duty removed/yr T+0', thSaveF: 'Duty removed/yr after staging',
+  k5: 'of exports phased down (staging)', k6: 'of exports staying MFN / quota',
+  dl: 'Download', docWarn: 'This HTML file is not opened from its original folder (FULL TEXT IEU CEPA\\Dashboard), so the PDF links will probably not work. Open the file from that folder, or ask for the dashboard version with the PDFs included.',
+  footer: 'Sources: IEU CEPA text (Appendix 2-A-1, Annex 3-B) · Eurostat Comext DS-045409 (EU27 imports from Indonesia). An analysis aid, not the legal text.',
+ }
+};
+let LANG = localStorage.getItem('ieucepa-lang') || 'id';
+const I18N_X = {
+ id: { m_exec: 'Ringkasan Eksekutif', m_eu: 'Akses ke EU', m_id: 'Akses ke ID', m_ppt: 'Generate PPT', x_sub: 'Tarif, Rules of Origin, dan perdagangan Indonesia–EU',
+  h_title: 'Membedah IEU CEPA', h_desc: 'Pilih salah satu menu untuk mulai. Semua data tersimpan di file ini dan bisa dibuka tanpa internet.',
+  h_exec: 'Gambaran dua arah: perdagangan, akses pasar, dan dampak tarif dalam satu layar.', h_eu: 'Tarif EU untuk barang asal Indonesia, ekspor Indonesia ke EU, dan Rules of Origin.',
+  h_id: 'Tarif Indonesia untuk barang asal EU dan impor Indonesia dari EU.', h_ppt: 'Buat presentasi PowerPoint sesuai topik langsung dari dashboard.',
+  h_sEU: '{p} nilai ekspor bebas bea saat berlaku', h_sID: '{p} nilai impor bebas bea saat berlaku', h_sX: 'Perdagangan dua arah {y}: {v}', h_sP: 'Segera hadir', open: 'Buka →',
+  dirEU: 'Akses ke EU: tarif EU (Appendix 2-A-1) atas barang asal Indonesia · nilai = ekspor Indonesia ke EU', dirID: 'Akses ke ID: tarif Indonesia (Appendix 2-A-2) atas barang asal EU · nilai = impor Indonesia dari EU',
+  x_k1: 'ekspor Indonesia ke EU {y}', x_k2: 'impor Indonesia dari EU {y}', x_k3: 'neraca perdagangan {y}', x_k3s: 'surplus Indonesia', x_k3d: 'defisit Indonesia',
+  x_k4: 'nilai ekspor ke EU bebas bea saat berlaku', x_k5: 'nilai impor dari EU bebas bea saat berlaku', x_kNew: '{p} baru 0% karena CEPA', x_k6: 'bea EU yang hilang/thn untuk eksportir Indonesia (T+0)', x_k6n: '{v} setelah staging selesai',
+  x_k7: 'potensi bea masuk Indonesia yang hilang/thn (T+0)', x_k7n: '{v} setelah staging selesai', vsPrev: 'dibanding {p}',
+  x_accTitle: 'Akses pasar dua arah', x_accDesc: 'Nilai perdagangan {y} menurut status bea masuk saat perjanjian berlaku. Abu-abu = MFN sudah 0%, biru = baru 0% karena CEPA, oranye = turun bertahap, arsiran = tetap MFN/kuota/dikecualikan.',
+  x_eu: 'Akses ke EU (tarif EU · ekspor Indonesia)', x_id: 'Akses ke ID (tarif Indonesia · impor dari EU)', x_trendTitle: 'Perdagangan Indonesia–EU', x_trendDesc: 'Nilai tahunan, data Eurostat (EU27).',
+  x_ser1: 'Ekspor Indonesia ke EU', x_ser2: 'Impor Indonesia dari EU', x_keyTitle: 'Poin kunci',
+  x_kp1: 'Perdagangan {y}: ekspor {e}, impor {i}, {bal}.', x_kp2: 'Di pasar EU, {n} nilai ekspor Indonesia langsung 0% karena CEPA (di luar {m} yang MFN-nya memang sudah 0%); {s} turun bertahap dan {x} tetap MFN/kuota.',
+  x_kp3: 'Di pasar Indonesia, {n} nilai impor dari EU langsung 0% karena CEPA (di luar {m} yang MFN-nya sudah 0%); {s} turun bertahap dan {x} tetap MFN/kuota/MOP.', x_kp4: 'Liberalisasi penuh: EU selesai di T+{e}, Indonesia di T+{i}.',
+  x_kp5: 'Manfaat terbesar bagi eksportir Indonesia: HS {h} ({d}), bea {v}/thn setelah staging.', x_kp6: 'Potensi penerimaan bea masuk terbesar yang hilang: HS {h} ({d}), {v}/thn setelah staging.',
+  x_kp7: 'Semua estimasi bea dibandingkan dengan tarif MFN, dengan asumsi utilisasi 100% dan ROO terpenuhi; sebagian ekspor Indonesia sudah menikmati GSP.',
+  x_cmpTitle: 'Perbandingan komitmen tarif', x_cmpDesc: 'Indikator utama jadwal tarif masing-masing pihak. Nilai = perdagangan {y}.', x_metric: 'Indikator', x_colEU: 'Akses ke EU', x_colID: 'Akses ke ID',
+  x_r1: 'Jumlah pos tarif', x_r2: 'Rata-rata MFN sederhana (pos ad valorem)', x_r3: 'Pos tarif 0% saat berlaku', x_r4: 'Nilai bebas bea saat berlaku', x_r5: '· MFN sudah 0%', x_r6: '· baru 0% karena CEPA',
+  x_r7: 'Nilai yang turun bertahap', x_r8: 'Pos tetap MFN / kuota / dikecualikan', x_r9: 'Liberalisasi penuh selesai', x_r10: 'Bea MFN dihapus/thn (T+0)', x_r11: 'Bea MFN dihapus/thn setelah staging',
+  x_topEU: 'Ekspor terbesar ke EU (HS4)', x_topID: 'Impor terbesar dari EU (HS4)', x_free0: 'Bebas T+0',
+  p_title: 'Generate PPT', p_desc: 'Membuat file PowerPoint (.pptx) berisi grafik dan tabel sesuai topik yang dipilih, langsung dari browser.', p_soon: 'Fitur ini sedang disiapkan.',
+  x_alloc: 'Nilai di atas = nilai HS6 {h} ({v} pada {y}) dibagi rata ke {n} pos BTKI dalam HS6 yang sama, karena data Eurostat memakai kode CN8 EU.', dStar: 'Tanda (*): paragraf 8 dan 9 Annex 2-A (ketentuan lisensi impor) tidak berlaku untuk pos ini.' },
+ en: { m_exec: 'Executive Summary', m_eu: 'Access to the EU', m_id: 'Access to Indonesia', m_ppt: 'Generate PPT', x_sub: 'Tariffs, Rules of Origin and Indonesia–EU trade',
+  h_title: 'Dissecting the IEU CEPA', h_desc: 'Pick a menu to start. All data is stored in this file and works offline.',
+  h_exec: 'Two-way overview: trade, market access and tariff impact on one screen.', h_eu: 'EU tariffs on Indonesian-origin goods, Indonesian exports to the EU, and Rules of Origin.',
+  h_id: 'Indonesian tariffs on EU-origin goods and Indonesian imports from the EU.', h_ppt: 'Build a PowerPoint deck on a chosen topic straight from the dashboard.',
+  h_sEU: '{p} of export value duty-free at entry into force', h_sID: '{p} of import value duty-free at entry into force', h_sX: 'Two-way trade {y}: {v}', h_sP: 'Coming soon', open: 'Open →',
+  dirEU: 'Access to the EU: EU tariffs (Appendix 2-A-1) on Indonesian-origin goods · values = Indonesian exports to the EU', dirID: 'Access to Indonesia: Indonesian tariffs (Appendix 2-A-2) on EU-origin goods · values = Indonesian imports from the EU',
+  x_k1: 'Indonesian exports to the EU, {y}', x_k2: 'Indonesian imports from the EU, {y}', x_k3: 'trade balance, {y}', x_k3s: 'Indonesian surplus', x_k3d: 'Indonesian deficit',
+  x_k4: 'of exports to the EU duty-free at entry into force', x_k5: 'of imports from the EU duty-free at entry into force', x_kNew: '{p} newly 0% via CEPA', x_k6: 'EU duty removed/yr for Indonesian exporters (T+0)', x_k6n: '{v} after staging',
+  x_k7: 'Indonesian customs revenue forgone/yr (T+0)', x_k7n: '{v} after staging', vsPrev: 'vs {p}',
+  x_accTitle: 'Two-way market access', x_accDesc: '{y} trade by duty status at entry into force. Grey = MFN already 0%, blue = newly 0% via CEPA, orange = phased, hatched = stays MFN/quota/excluded.',
+  x_eu: 'Access to the EU (EU tariffs · Indonesian exports)', x_id: 'Access to Indonesia (Indonesian tariffs · imports from the EU)', x_trendTitle: 'Indonesia–EU trade', x_trendDesc: 'Annual values, Eurostat (EU27).',
+  x_ser1: 'Indonesian exports to the EU', x_ser2: 'Indonesian imports from the EU', x_keyTitle: 'Key points',
+  x_kp1: 'Trade in {y}: exports {e}, imports {i}, {bal}.', x_kp2: 'In the EU market, {n} of Indonesian export value becomes 0% immediately via CEPA (on top of {m} already at 0% MFN); {s} is phased and {x} stays MFN/quota.',
+  x_kp3: 'In the Indonesian market, {n} of import value from the EU becomes 0% immediately via CEPA (on top of {m} already at 0% MFN); {s} is phased and {x} stays MFN/quota/MOP.', x_kp4: 'Full liberalisation: the EU by T+{e}, Indonesia by T+{i}.',
+  x_kp5: 'Largest gain for Indonesian exporters: HS {h} ({d}), {v}/yr in duty after staging.', x_kp6: 'Largest forgone customs revenue: HS {h} ({d}), {v}/yr after staging.',
+  x_kp7: 'All duty estimates compare with MFN rates and assume 100% utilisation and ROO compliance; some Indonesian exports already enjoy GSP.',
+  x_cmpTitle: 'Tariff commitments compared', x_cmpDesc: 'Key indicators of each Party\'s schedule. Values = {y} trade.', x_metric: 'Indicator', x_colEU: 'Access to the EU', x_colID: 'Access to Indonesia',
+  x_r1: 'Tariff lines', x_r2: 'Simple average MFN (ad valorem lines)', x_r3: 'Lines at 0% at entry into force', x_r4: 'Value duty-free at entry into force', x_r5: '· MFN already 0%', x_r6: '· newly 0% via CEPA',
+  x_r7: 'Value phased down', x_r8: 'Lines staying MFN / quota / excluded', x_r9: 'Full liberalisation by', x_r10: 'MFN duty removed/yr (T+0)', x_r11: 'MFN duty removed/yr after staging',
+  x_topEU: 'Top exports to the EU (HS4)', x_topID: 'Top imports from the EU (HS4)', x_free0: 'Free T+0',
+  p_title: 'Generate PPT', p_desc: 'Builds a PowerPoint (.pptx) file with charts and tables on the chosen topic, right in the browser.', p_soon: 'This feature is being prepared.',
+  x_alloc: 'The value above = HS6 {h} value ({v} in {y}) split evenly across {n} BTKI lines in that HS6, because Eurostat uses EU CN8 codes.', dStar: 'Asterisk (*): paragraphs 8 and 9 of Annex 2-A (import licensing) do not apply to this line.' },
+};
+const I18N_P = {
+ id: { p_topic: 'Topik', p_exec: 'Ringkasan eksekutif IEU CEPA (dua arah)', p_eu: 'Akses ke EU (tarif EU · ekspor Indonesia)', p_id: 'Akses ke ID (tarif Indonesia · impor dari EU)', p_sector: 'Sektor atau bab HS tertentu',
+  p_dir: 'Arah', p_item: 'Sektor / bab', p_groups: 'Kelompok komoditas', p_chapters: 'Bab HS', p_go: 'Buat PPT', p_outline: 'Isi presentasi', p_busy: 'Sedang membuat…', p_done: 'Selesai: {f} sudah diunduh.', p_err: 'Gagal membuat PPT:', p_nolib: 'Pustaka PptxGenJS tidak ada di file ini.',
+  p_note: 'File .pptx dibuat langsung di browser, tanpa internet. Bahasa slide mengikuti pilihan ID/EN di kanan atas. Grafik di dalamnya adalah grafik PowerPoint asli, jadi bisa diedit.', p_date: 'Dibuat', p_execTitle: 'IEU CEPA · Ringkasan Eksekutif',
+  p_o_title: 'Sampul', p_o_trade: 'Perdagangan Indonesia–EU (angka utama + grafik 3 tahun)', p_o_access: 'Akses pasar dua arah', p_o_key: 'Poin kunci', p_o_cmp: 'Perbandingan komitmen tarif', p_o_topEU: 'Ekspor terbesar ke EU (HS4)', p_o_topID: 'Impor terbesar dari EU (HS4)', p_o_src: 'Sumber & catatan',
+  p_o_kpi: 'Angka utama', p_o_access1: 'Dampak riil CEPA (status bea saat berlaku)', p_o_stg: 'Kategori staging', p_o_top: '10 produk HS4 terbesar dan status bea', p_o_sim: 'Simulasi tahun: porsi bebas bea & estimasi bea masuk', p_o_ch: 'Bab dengan nilai terbesar yang belum bebas bea di T+0',
+  p_o_skpi: 'Angka utama sektor + komposisi status bea', p_o_lines: 'Pos tarif terbesar di sektor ini', p_o_psr: 'Rules of Origin (PSR) yang berlaku', h_sP: '4 jenis topik siap dibuat' },
+ en: { p_topic: 'Topic', p_exec: 'IEU CEPA executive summary (two-way)', p_eu: 'Access to the EU (EU tariffs · Indonesian exports)', p_id: 'Access to Indonesia (Indonesian tariffs · imports from the EU)', p_sector: 'A sector or HS chapter',
+  p_dir: 'Direction', p_item: 'Sector / chapter', p_groups: 'Commodity groups', p_chapters: 'HS chapters', p_go: 'Build PPT', p_outline: 'Deck contents', p_busy: 'Building…', p_done: 'Done: {f} has been downloaded.', p_err: 'Could not build the PPT:', p_nolib: 'The PptxGenJS library is missing from this file.',
+  p_note: 'The .pptx file is built right in the browser, offline. Slide language follows the ID/EN switch at the top right. Charts are native PowerPoint charts, so they stay editable.', p_date: 'Created', p_execTitle: 'IEU CEPA · Executive Summary',
+  p_o_title: 'Cover', p_o_trade: 'Indonesia–EU trade (headline figures + 3-year chart)', p_o_access: 'Two-way market access', p_o_key: 'Key points', p_o_cmp: 'Tariff commitments compared', p_o_topEU: 'Top exports to the EU (HS4)', p_o_topID: 'Top imports from the EU (HS4)', p_o_src: 'Sources & notes',
+  p_o_kpi: 'Headline figures', p_o_access1: 'Real CEPA impact (duty status at entry into force)', p_o_stg: 'Staging categories', p_o_top: 'Top 10 HS4 products and duty status', p_o_sim: 'Year simulation: duty-free share & estimated duties', p_o_ch: 'Chapters with the largest value not duty-free at T+0',
+  p_o_skpi: 'Sector headline figures + duty-status mix', p_o_lines: 'Largest tariff lines in this sector', p_o_psr: 'Applicable Rules of Origin (PSR)', h_sP: '4 topic types ready' },
+};
+Object.keys(I18N_X).forEach(lg => Object.assign(I18N[lg], I18N_X[lg], I18N_P[lg]));
+const OVR = {
+ id: { thCode: 'BTKI 2022', impDesc: 'Nilai impor {y} dibagi menurut status bea: MFN sudah 0% (CEPA tidak mengubah apa pun), baru 0% karena CEPA saat berlaku, turun bertahap, dan tetap MFN/kuota/MOP. Penyebut: impor yang cocok dengan pos tarif.',
+  imp_none: 'tetap MFN / kuota / MOP (TRQ, X, MOP 50)', k6: 'nilai impor tetap MFN / kuota / MOP', stgDesc: 'Sebaran nilai impor atau jumlah pos per kategori. B5_a digabung ke B5; MOP 50 ditampilkan terpisah.',
+  topDesc: 'Nilai ekspor EU ke Indonesia tahun {y}. Nilai per pos BTKI adalah pembagian rata dari HS6, jadi tampilan per HS4 lebih andal. Klik baris untuk detail.' },
+ en: { thCode: 'BTKI 2022', impDesc: '{y} imports split by duty status: MFN already 0% (CEPA changes nothing), newly 0% via CEPA at entry into force, phased down, and staying MFN/quota/MOP. Denominator: imports matched to tariff lines.',
+  imp_none: 'stays MFN / quota / MOP (TRQ, X, MOP 50)', k6: 'of imports staying MFN / quota / MOP', stgDesc: 'Import value or tariff lines by category. B5_a is merged into B5; MOP 50 is shown separately.',
+  topDesc: 'EU exports to Indonesia in {y}. Per-BTKI-line values are an even split of the HS6 value, so the HS4 view is more reliable. Click a row for details.' },
+};
+const DIRSUB = {
+ id: [[/ekspor Indonesia ke EU/g, 'impor Indonesia dari EU'], [/Ekspor Indonesia ke EU/g, 'Impor Indonesia dari EU'], [/Ekspor ke EU/g, 'Impor dari EU'], [/ke EU/g, 'dari EU'], [/Ekspor/g, 'Impor'], [/ekspor/g, 'impor'],
+  [/CN8/g, 'BTKI'], [/Appendix 2-A-1/g, 'Appendix 2-A-2'], [/Nilai impor EU dari Indonesia/g, 'Nilai ekspor EU ke Indonesia'], [/impor EU27 dari Indonesia/g, 'ekspor EU27 ke Indonesia']],
+ en: [[/Indonesian exports to the EU/g, 'Indonesian imports from the EU'], [/Exports to the EU/g, 'Imports from the EU'], [/exports to the EU/g, 'imports from the EU'], [/Exports/g, 'Imports'], [/exports/g, 'imports'], [/Export/g, 'Import'], [/export/g, 'import'],
+  [/CN8/g, 'BTKI'], [/Appendix 2-A-1/g, 'Appendix 2-A-2'], [/EU imports from Indonesia/g, 'EU exports to Indonesia'], [/EU27 imports from Indonesia/g, 'EU27 exports to Indonesia']],
+};
+const t = (k, o = {}) => {
+  const raw = typeof DIR !== 'undefined' && DIR === 'id' && !/^(x|m|h|p)_/.test(k) ? OVR[LANG][k] : undefined;
+  let s = String(raw ?? I18N[LANG][k] ?? I18N.id[k] ?? k);
+  if (raw === undefined && typeof DIR !== 'undefined' && DIR === 'id' && !/^(x|m|h|p)_/.test(k)) DIRSUB[LANG].forEach(([a, b]) => s = s.replace(a, b));
+  return s.replace(/\{(\w+)\}/g, (_, x) => o[x] ?? '');
+};
+
+
+/* ================= konfigurasi ================= */
+const PRESETS = [
+  { id: 'Minyak sawit & turunannya', en: 'Palm oil & derivatives', codes: ['1511', '1513', '1516', '1517', '3823', '3826'] },
+  { id: 'Oleokimia & asam lemak', en: 'Oleochemicals & fatty acids', codes: ['2905', '2915', '3401', '3402'] },
+  { id: 'Kopi, teh, kakao', en: 'Coffee, tea, cocoa', codes: ['0901', '0902', '1801', '1802', '1803', '1804', '1805', '1806', '2101'] },
+  { id: 'Perikanan & udang', en: 'Fish & shrimp', codes: ['03', '1604', '1605'] },
+  { id: 'Rempah-rempah', en: 'Spices', codes: ['0904', '0905', '0906', '0907', '0908', '0909', '0910'] },
+  { id: 'Buah tropis & olahannya', en: 'Tropical fruit & preparations', codes: ['0803', '0804', '0810', '2008'] },
+  { id: 'Karet & produk karet', en: 'Rubber & rubber products', codes: ['40'] },
+  { id: 'Ban kendaraan', en: 'Tyres', codes: ['4011'] },
+  { id: 'Alas kaki', en: 'Footwear', codes: ['64'] },
+  { id: 'Pakaian jadi', en: 'Apparel', codes: ['61', '62'] },
+  { id: 'Benang & kain', en: 'Yarn & fabrics', codes: ['52', '54', '55', '60'] },
+  { id: 'Kayu & furnitur', en: 'Wood & furniture', codes: ['44', '94'] },
+  { id: 'Pulp & kertas', en: 'Pulp & paper', codes: ['47', '48'] },
+  { id: 'Mesin & peralatan listrik', en: 'Electrical machinery', codes: ['85'] },
+  { id: 'Otomotif', en: 'Automotive', codes: ['8703', '8704', '8708', '8711'] },
+  { id: 'Perhiasan', en: 'Jewellery', codes: ['7113'] },
+];
+const PRESETS_ID = [
+  { id: 'Mesin & peralatan mekanis', en: 'Machinery & mechanical appliances', codes: ['84'] },
+  { id: 'Mesin & peralatan listrik', en: 'Electrical machinery', codes: ['85'] },
+  { id: 'Kendaraan & suku cadang', en: 'Vehicles & parts', codes: ['87'] },
+  { id: 'Pesawat & bagiannya', en: 'Aircraft & parts', codes: ['88'] },
+  { id: 'Farmasi', en: 'Pharmaceuticals', codes: ['30'] },
+  { id: 'Kimia organik & anorganik', en: 'Organic & inorganic chemicals', codes: ['28', '29'] },
+  { id: 'Plastik & produk plastik', en: 'Plastics', codes: ['39'] },
+  { id: 'Instrumen optik & medis', en: 'Optical & medical instruments', codes: ['90'] },
+  { id: 'Besi, baja & produknya', en: 'Iron, steel & articles', codes: ['72', '73'] },
+  { id: 'Susu & produk susu', en: 'Dairy products', codes: ['0401', '0402', '0403', '0404', '0405', '0406'] },
+  { id: 'Gandum & serealia', en: 'Wheat & cereals', codes: ['10', '11'] },
+  { id: 'Olahan makanan', en: 'Food preparations', codes: ['19', '21'] },
+  { id: 'Minuman beralkohol', en: 'Alcoholic beverages', codes: ['2203', '2204', '2205', '2206', '2207', '2208'] },
+  { id: 'Kertas & karton', en: 'Paper & paperboard', codes: ['48'] },
+  { id: 'Kosmetik & parfum', en: 'Cosmetics & perfumes', codes: ['33'] },
+];
+const SYN = {
+  kopi: ['coffee'], teh: ['tea'], kakao: ['cocoa'], coklat: ['chocolate', 'cocoa'], cokelat: ['chocolate', 'cocoa'], sawit: ['palm'], minyak: ['oil'],
+  udang: ['shrimp', 'prawn'], ikan: ['fish'], kepiting: ['crab'], cumi: ['squid'], gurita: ['octopus'], karet: ['rubber'], ban: ['tyre', 'tire'],
+  sepatu: ['footwear'], kulit: ['leather'], pakaian: ['garment', 'clothing', 'suits', 'shirts', 'trousers'], kemeja: ['shirts'], kaos: ['t-shirts'],
+  kayu: ['wood'], mebel: ['furniture'], furnitur: ['furniture'], kertas: ['paper'], gula: ['sugar'], beras: ['rice'], buah: ['fruit'], nanas: ['pineapple'],
+  pisang: ['banana'], mangga: ['mango'], rempah: ['spice'], lada: ['pepper'], pala: ['nutmeg'], cengkeh: ['cloves'], vanili: ['vanilla'], kayumanis: ['cinnamon'],
+  mobil: ['motor cars', 'vehicles'], motor: ['motorcycles'], baja: ['steel'], besi: ['iron'], emas: ['gold'], perak: ['silver'], perhiasan: ['jewellery'],
+  tembakau: ['tobacco'], rokok: ['cigarettes'], daging: ['meat'], susu: ['milk'], keju: ['cheese'], sayur: ['vegetables'], sabun: ['soap'], obat: ['medicaments'],
+  plastik: ['plastics'], kaca: ['glass'], kelapa: ['coconut', 'copra'], jagung: ['maize'], gandum: ['wheat'], anggur: ['wine', 'grapes'], benang: ['yarn'],
+  kain: ['fabrics'], tas: ['handbags', 'bags'], mainan: ['toys'], ayam: ['fowls', 'chicken'], telur: ['eggs'], madu: ['honey'], jamur: ['mushrooms'], tuna: ['tuna'],
+  nikel: ['nickel'], batubara: ['coal'], tembaga: ['copper'], timah: ['tin'],
+};
+
+/* ================= util ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LOC = () => LANG === 'id' ? 'id-ID' : 'en-GB';
+const nf = (n, d = 1) => Number(n).toLocaleString(LOC(), { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const pc = (a, b, d = 1) => b ? nf(100 * a / b, d) + '%' : '–';
+function eur(n) {
+  if (n == null || isNaN(n)) return '–';
+  const a = Math.abs(n), id = LANG === 'id';
+  if (a >= 1e9) return '€' + nf(n / 1e9, 2) + (id ? ' M' : 'bn');
+  if (a >= 1e6) return '€' + nf(n / 1e6, a >= 1e8 ? 0 : 1) + (id ? ' jt' : 'm');
+  if (a >= 1e3) return '€' + nf(n / 1e3, 0) + (id ? ' rb' : 'k');
+  return '€' + nf(n, 0);
+}
+const N = { A: 1, B3: 4, B5: 6, B7: 8, C: 11, D: 16 };
+const MAXY = 15;
+let EIF = +localStorage.getItem('ieucepa-eif') || 0;
+const ylabel = k => EIF ? String(EIF + k) : 'T+' + k;
+const cnFmt = c => c.replace(/^(\d{4})(\d{2})(\d{2})$/, DIR === 'id' ? '$1.$2.$3' : '$1 $2 $3');
+const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+
+/* ================= model ================= */
+const chName = {}, chSec = {}, secName = {};
+D.psr.forEach(p => { if (p.ch && !chName[+p.ch]) { chName[+p.ch] = p.chDesc; chSec[+p.ch] = p.sec; secName[p.sec] = p.secDesc; } });
+function mkModel(side, dir) {
+  if (!side) return null;
+  const TR = side.trade, YEARS = TR ? TR.years : [], LY = YEARS[YEARS.length - 1] || '';
+  const L = side.lines.map(([cn, desc, base0, stg, mark], i) => {
+    let base = base0, num = base !== '' && !isNaN(Number(base)) ? Number(base) : null;
+    if (dir === 'id' && /^\d+,\d+%$/.test(base)) { num = +base.replace('%', '').replace(',', '.'); base = String(num); }
+    let isEP = false, trq = false, frac, zeroYear, group;
+    if (dir === 'id') {
+      trq = /^TRQ/.test(stg);
+      if (stg === 'B5_a') { frac = k => k < 5 ? 0.5 : 0; zeroYear = 5; group = 'B5'; }
+      else if (/^MOP/.test(stg)) { frac = () => 1; zeroYear = null; group = 'MOP'; }
+      else { const n = N[stg]; frac = k => trq || stg === 'X' || !n ? 1 : Math.max(0, 1 - (k + 1) / n); zeroYear = trq || stg === 'X' || !n ? null : n - 1; group = trq ? 'TRQ' : stg; }
+    } else {
+      isEP = /\(EP\)/.test(stg); const core = stg.replace(/\s*\(EP\)/, '').replace(/^TRQ-HS \/ B5$/, 'B5');
+      trq = /^TRQ/.test(stg) && stg !== 'TRQ-HS / B5';
+      const n = N[core];
+      frac = k => trq || stg === 'X' || !n ? 1 : Math.max(0, 1 - (k + 1) / n);
+      zeroYear = trq || stg === 'X' || !n ? null : n - 1; group = trq ? 'TRQ' : stg === 'X' ? 'X' : core;
+    }
+    const tv = TR && TR.byLine[i] ? TR.byLine[i] : null;
+    return { i, cn, desc, base, stg, mark: mark || '', num, isEP, trq, frac, zeroYear, already0: num === 0, group,
+      ch: +cn.slice(0, 2), psr: side.psrIdx[i], tv, v: tv ? tv[tv.length - 1] : 0, vPrev: tv && tv.length > 1 ? tv[tv.length - 2] : 0 };
+  });
+  const VTOT = L.reduce((s, l) => s + l.v, 0), TOTALS = TR && TR.totals ? TR.totals : [];
+  return { dir, L, TR, YEARS, LY, VTOT, TOTALS, TOT_LY: TOTALS[TOTALS.length - 1] || VTOT, TOT_PY: TOTALS[TOTALS.length - 2] || 0, MOD: side.modality,
+    GROUPS: dir === 'id' ? ['A', 'B3', 'B5', 'B7', 'C', 'D', 'MOP', 'TRQ', 'X'] : ['A', 'B3', 'B5', 'B7', 'C', 'D', 'TRQ', 'X'] };
+}
+const MODELS = { eu: mkModel({ lines: D.lines, psrIdx: D.psrIdx, modality: D.modality, trade: D.trade }, 'eu'), id: mkModel(D.id, 'id') };
+let DIR = 'eu', M, L, TR, YEARS, LY, VTOT, TOTALS, TOT_LY, TOT_PY, MOD, GROUPS;
+function useDir(d) { DIR = d; M = MODELS[d]; ({ L, TR, YEARS, LY, VTOT, TOTALS, TOT_LY, TOT_PY, MOD, GROUPS } = M); }
+useDir('eu');
+const modShort = g => { const m = MOD[g] ?? MOD[g === 'MOP' ? 'MOP 50' : g]; return Array.isArray(m) ? m[0] : (m || ''); };
+function modText(l) {
+  if (DIR === 'id') { const m = MOD[l.stg]; return m ? m[1] + (m[0] ? ' — ' + m[0] : '') : (l.trq ? t('trqMod') : '–'); }
+  return MOD[l.stg.replace(/\s+/g, '')] || MOD[l.stg.replace(/\s*\/\s*B5/, '')] || (l.trq ? t('trqMod') : '–');
+}
+const isFree = (l, k) => l.already0 || (l.zeroYear !== null && k >= l.zeroYear);
+function rateText(l, k) {
+  if (isFree(l, k)) return l.isEP && !l.already0 ? t('epZero') : '0';
+  if (l.trq) return 'TRQ · ' + l.base;
+  const f = l.frac(k);
+  if (f === 1) return l.base;
+  if (l.num !== null && !l.isEP) return nf(l.num * f, 2);
+  return t('rateFrac', { p: Math.round(f * 100) });
+}
+const dutyAt = (l, k) => l.num === null || !l.v ? 0 : l.v * l.num * l.frac(k) / 100;
+const dutyMfn = l => l.num === null || !l.v ? 0 : l.v * l.num / 100;
+function psrTags(l) {
+  const s = new Set();
+  l.psr.forEach(j => { const r = D.psr[j].rule; if (/wholly obtained/i.test(r)) s.add('WO'); if (/\bCC\b/.test(r)) s.add('CC'); if (/\bCTH\b/.test(r)) s.add('CTH'); if (/\bCTSH\b/.test(r)) s.add('CTSH'); if (/MaxNOM/.test(r)) s.add('MaxNOM'); });
+  return [...s];
+}
+
+/* ================= tooltip ================= */
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+/* ================= tabs, tema, bahasa ================= */
+function openTab(name) {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (name === 'simulasi') renderSim();
+  if (MODE === 'eu' || MODE === 'id') curSub = name;
+  if (name === 'exec') renderExec();
+  history.replaceState(null, '', name === 'home' ? location.pathname + location.search : '#' + (MODE === 'eu' || MODE === 'id' ? MODE + '/' + name : name));
+  renderSources(name);
+  scrollTo(0, 0);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openTab(b.dataset.tab));
+let MODE = 'home', curSub = 'ringkasan';
+function setDir(d) {
+  useDir(d); calcPsrLines();
+  Object.assign(S, { q: '', stg: '', ch: '', pending: false, limit: 200 }); $('#q').value = ''; $('#fPending').checked = false; rooCh = ''; $('#rq').value = '';
+  setLang(LANG);
+}
+function openMode(m, tab) {
+  if ((m === 'eu' || m === 'id') && !MODELS[m]) m = 'eu';
+  const isDir = m === 'eu' || m === 'id';
+  MODE = m;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#tabs').hidden = !isDir;
+  if (isDir && m !== DIR) setDir(m);
+  renderDirBanner();
+  openTab(isDir ? (tab || curSub) : m);
+}
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => openMode(b.dataset.m));
+$('#homeLink').onclick = () => openMode('home');
+
+function setTheme(th) { document.documentElement.dataset.theme = th; localStorage.setItem('ieucepa-theme', th); document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.theme === th)); }
+setTheme(localStorage.getItem('ieucepa-theme') || 'dark');
+document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => { setTheme(b.dataset.theme); renderAll(); });
+function setLang(lg) {
+  LANG = lg; localStorage.setItem('ieucepa-lang', lg); document.documentElement.lang = lg;
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === lg));
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i, { y: LY }));
+  document.querySelectorAll('[data-ip]').forEach(el => el.placeholder = t(el.dataset.ip));
+  document.title = t('title');
+  $('#builtinfo').textContent = `${t('dataAsOf')}: ${D.built}${LY ? ' · Eurostat ' + LY : ''}`;
+  renderSources();
+  fillSelects(); renderAll(); renderRooStatic(); renderDocs(); renderNotes(); renderExec(); renderHome(); renderPptTab(); renderDirBanner(); renderSrcLines();
+}
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+const rampColors = () => getComputedStyle(document.documentElement).getPropertyValue('--ramp').split(',').map(s => s.trim());
+function seqColor(x) { const R = rampColors(), i = Math.max(0, Math.min(R.length - 1, Math.floor(x * R.length))); const dark = document.documentElement.dataset.theme === 'dark'; const lightCell = dark ? i >= 4 : i <= 2; return { bg: R[i], fg: lightCell ? '#0b0b0b' : '#ffffff' }; }
+
+/* ================= chart helpers ================= */
+function barH(el, items, { fmtV, tipF } = {}) {
+  const W = el.clientWidth || 560, rowH = 30, labW = 100, valW = 130, H = items.length * rowH + 6;
+  const max = Math.max(...items.map(d => d.v), 1), bw = W - labW - valW;
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  items.forEach((d, i) => {
+    const y = i * rowH + 3, w = Math.max(3, bw * d.v / max);
+    s += `<g class="hb" data-i="${i}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${labW - 10}" y="${y + rowH / 2 + 4}" text-anchor="end" style="fill:var(--ink);font-weight:560">${esc(d.label)}</text>
+      <path d="M${labW},${y + 6} h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v${rowH - 20} a4,4 0 0 1 -4,4 h${-Math.max(0, w - 4)} z" fill="${d.color || 'var(--accent)'}"/>
+      <text x="${labW + w + 7}" y="${y + rowH / 2 + 4}">${esc(fmtV(d.v))}${d.extra ? ' · ' + esc(d.extra) : ''}</text></g>`;
+  });
+  el.innerHTML = s + '</svg>';
+  el.querySelectorAll('.hb').forEach(g => {
+    const d = items[+g.dataset.i];
+    g.onmousemove = e => tipF && showTip(e, tipF(d)); g.onmouseleave = hideTip;
+    if (d.onclick) { g.style.cursor = 'pointer'; g.onclick = () => { hideTip(); d.onclick(); }; }
+  });
+}
+function lineChart(el, series, { yMax, yMin = 0, yFmt, sel, tipF, ref }) {
+  const W = el.clientWidth || 560, H = 260, m = { l: 58, r: 18, t: 16, b: 30 };
+  const x = k => m.l + (W - m.l - m.r) * k / MAXY, y = v => m.t + (H - m.t - m.b) * (1 - (v - yMin) / (yMax - yMin));
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  for (let g = 0; g <= 4; g++) { const v = yMin + (yMax - yMin) * g / 4; s += `<line class="gridl" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 7}" y="${y(v) + 4}" text-anchor="end">${yFmt(v)}</text>`; }
+  s += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${y(yMin)}" y2="${y(yMin)}"/>`;
+  if (ref) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ref.v)}" y2="${y(ref.v)}" stroke="var(--ink-2)" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${y(ref.v) - 6}" text-anchor="end">${esc(ref.label)}</text>`;
+  for (let k = 0; k <= MAXY; k += (W < 480 ? 3 : 1)) s += `<text x="${x(k)}" y="${H - 9}" text-anchor="middle">${EIF ? "'" + String(EIF + k).slice(2) : k}</text>`;
+  s += `<line x1="${x(sel)}" x2="${x(sel)}" y1="${m.t}" y2="${y(yMin)}" stroke="var(--axis)" stroke-dasharray="3 3"/>`;
+  series.forEach(se => {
+    s += `<path d="${se.pts.map((v, k) => (k ? 'L' : 'M') + x(k) + ',' + y(v)).join('')}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<circle cx="${x(sel)}" cy="${y(se.pts[sel])}" r="5" fill="${se.color}" stroke="var(--surface)" stroke-width="2"/>`;
+    s += `<text x="${Math.min(x(sel) + 9, W - 70)}" y="${y(se.pts[sel]) - 9}" style="fill:var(--ink);font-weight:620">${yFmt(se.pts[sel])}</text>`;
+  });
+  s += `<line class="xh" y1="${m.t}" y2="${y(yMin)}" stroke="var(--ink-2)" stroke-width="1" style="display:none"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" class="hit"/>`;
+  el.innerHTML = (series.length > 1 ? `<div style="margin-bottom:6px">${series.map(se => `<span class="lg"><i style="background:${se.color}"></i>${esc(se.label)}</span>`).join('')}</div>` : '') + s + '</svg>';
+  const hit = el.querySelector('.hit'), xh = el.querySelector('.xh');
+  hit.onmousemove = e => { const r = hit.getBoundingClientRect(); const k = Math.max(0, Math.min(MAXY, Math.round((e.clientX - r.left) / r.width * MAXY))); xh.setAttribute('x1', x(k)); xh.setAttribute('x2', x(k)); xh.style.display = ''; showTip(e, tipF(k)); };
+  hit.onmouseleave = () => { xh.style.display = 'none'; hideTip(); };
+}
+const kpiHtml = arr => arr.map(([v, l, n, cls]) => `<div class="kpi ${cls || ''}"><div class="v">${v}</div><div class="l">${l}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`).join('');
+
+/* ================= RINGKASAN ================= */
+const GLBL = { A: 'A · T+0', B3: 'B3 · T+3', B5: 'B5 · T+5', B7: 'B7 · T+7', C: 'C · T+10', D: 'D · T+15', TRQ: 'TRQ', X: 'X', MOP: 'MOP 50' };
+let stgMode = 'value';
+function freeAtText(l) { return l.already0 ? t('already0') : l.zeroYear === null ? (l.trq ? t('inQuota') : t('never')) : esc(ylabel(l.zeroYear)); }
+function renderRingkasan() {
+  const tot = L.length, A = L.filter(l => l.stg === 'A');
+  const vM0 = sum(L.filter(l => l.already0), l => l.v), vC0 = sum(L.filter(l => !l.already0 && l.zeroYear === 0), l => l.v);
+  const save0 = sum(L, l => dutyMfn(l) - dutyAt(l, 0));
+  const vStage = sum(L.filter(l => !l.already0 && l.zeroYear > 0), l => l.v);
+  const vTX = sum(L.filter(l => !l.already0 && l.zeroYear === null), l => l.v);
+  const d = TOT_PY ? (TOT_LY / TOT_PY - 1) * 100 : null;
+  $('#kpis').innerHTML = kpiHtml([
+    [eur(TOT_LY), t('k1', { y: LY }), d === null ? '' : `<span class="${d >= 0 ? 'delta-up' : ''}">${d >= 0 ? '▲' : '▼'} ${nf(Math.abs(d), 1)}%</span> ${t('k1n', { p: YEARS[YEARS.length - 2] })}`],
+    [pc(vM0, VTOT), t('k2a'), eur(vM0) + ' · ' + t('k2an'), 'mute'],
+    [pc(vC0, VTOT), t('k2b'), eur(vC0) + ' · ' + t('k2bn')],
+    [pc(vStage, VTOT), t('k5'), eur(vStage) + ' · ' + t('k5n'), 'alt'],
+    [pc(vTX, VTOT), t('k6'), eur(vTX) + ' · ' + t('k6n'), 'hx'],
+    [eur(save0), t('k3'), t('k3n')],
+    [pc(A.length, tot), t('k4'), t('k4n', { n: nf(A.length, 0), t: nf(tot, 0) })],
+  ]);
+  document.querySelectorAll('#stgMode button').forEach(b => b.classList.toggle('on', b.dataset.m === stgMode));
+  barH($('#stagingChart'), GROUPS.map(g => {
+    const ls = L.filter(l => l.group === g), val = stgMode === 'value' ? sum(ls, l => l.v) : ls.length;
+    return { label: GLBL[g], v: val, n: ls.length, vv: sum(ls, l => l.v), extra: stgMode === 'value' ? pc(val, VTOT) : pc(val, tot), g,
+      color: g === 'X' ? 'var(--muted-bar)' : g === 'TRQ' ? 'var(--s2)' : 'var(--accent)', onclick: () => gotoSearch({ stg: g }) };
+  }), { fmtV: v => stgMode === 'value' ? eur(v) : nf(v, 0) + ' ' + t('lines'),
+    tipF: d => `<b>${esc(d.label)}</b><br>${nf(d.n, 0)} ${t('lines')} · ${eur(d.vv)}<br><span class="muted small">${esc((modShort(d.g) || (d.g === 'TRQ' ? t('trqHint') : '')).slice(0, 220))}</span><br><span class="muted small">${t('clickOpen')}</span>` });
+  renderHeat(); renderImpact();
+  document.querySelectorAll('#topMode button').forEach(b => b.classList.toggle('on', b.dataset.m === topMode));
+  if (topMode === 'hs4') renderTopHs4(); else {
+  const top = [...L].filter(l => l.v).sort((a, b) => b.v - a.v).slice(0, 20);
+  $('#topProd').innerHTML = `<thead><tr><th>#</th><th>${t('thCode')}</th><th>${t('thDesc')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thChg')}</th><th class="num">${t('thMfn')}</th><th>${t('thStg')}</th><th>${t('thFreeAt')}</th><th class="num">${t('thSave')}</th></tr></thead><tbody>` +
+    top.map((l, r) => { const ch = l.vPrev ? (l.v / l.vPrev - 1) * 100 : null; return `<tr class="click" data-i="${l.i}"><td class="muted">${r + 1}</td><td class="code">${cnFmt(l.cn)}</td><td class="trunc">${esc(l.desc)}</td><td class="num"><b>${eur(l.v)}</b></td><td class="num ${ch > 0 ? 'delta-up' : 'muted'}">${ch === null ? '–' : (ch >= 0 ? '+' : '') + nf(ch, 0) + '%'}</td><td class="num">${esc(l.base)}</td><td><span class="pill">${esc(l.stg)}</span></td><td class="small">${freeAtText(l)}</td><td class="num">${l.num ? eur(dutyMfn(l) - dutyAt(l, 0)) : '–'}</td></tr>`; }).join('') + '</tbody>';
+  $('#topProd').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openDetail(L[+tr.dataset.i]));
+  }
+  const rows = [];
+  for (let c = 1; c <= 97; c++) {
+    const ls = L.filter(l => l.ch === c); if (!ls.length) continue;
+    const pend = ls.filter(l => !isFree(l, 0));
+    rows.push({ c, n: ls.length, pend: pend.length, pv: sum(pend, l => l.v), v: sum(ls, l => l.v), b3: pend.filter(l => l.group === 'B3').length, b5: pend.filter(l => l.group === 'B5').length, b7: pend.filter(l => l.group === 'B7').length, cd: pend.filter(l => l.group === 'C' || l.group === 'D').length, tx: pend.filter(l => l.zeroYear === null).length });
+  }
+  rows.sort((a, b) => b.pv - a.pv || b.pend - a.pend);
+  $('#topCh').innerHTML = `<thead><tr><th>${t('chap')}</th><th>${t('thDesc')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('pendingT0')}</th><th class="num">${t('thLines')}</th><th class="num">B3</th><th class="num">B5</th><th class="num">B7</th><th class="num">C/D</th><th class="num">TRQ/X</th></tr></thead><tbody>` +
+    rows.filter(r => r.pend).slice(0, 25).map(r => `<tr class="click" data-c="${r.c}"><td class="code">${String(r.c).padStart(2, '0')}</td><td>${esc(chName[r.c] || '')}</td><td class="num">${eur(r.v)}</td><td class="num"><b>${eur(r.pv)}</b></td><td class="num">${r.pend}/${r.n}</td><td class="num">${r.b3 || ''}</td><td class="num">${r.b5 || ''}</td><td class="num">${r.b7 || ''}</td><td class="num">${r.cd || ''}</td><td class="num">${r.tx || ''}</td></tr>`).join('') + '</tbody>';
+  $('#topCh').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => gotoSearch({ ch: tr.dataset.c, pending: true }));
+}
+document.querySelectorAll('#stgMode button').forEach(b => b.onclick = () => { stgMode = b.dataset.m; renderRingkasan(); });
+let topMode = 'cn8';
+document.querySelectorAll('#topMode button').forEach(b => b.onclick = () => { topMode = b.dataset.m; renderRingkasan(); });
+function renderTopHs4() {
+  const g = {}; L.forEach(l => { if (!l.v && !l.vPrev) return; (g[l.cn.slice(0, 4)] = g[l.cn.slice(0, 4)] || []).push(l); });
+  const rows = Object.entries(g).map(([k, ls]) => ({ k, ls, v: sum(ls, l => l.v), vp: sum(ls, l => l.vPrev), vf: sum(ls.filter(l => isFree(l, 0)), l => l.v),
+    top: ls.reduce((a, b) => b.v > a.v ? b : a), stg: [...new Set(ls.filter(l => l.v).map(l => l.stg))] })).sort((a, b) => b.v - a.v).slice(0, 20);
+  $('#topProd').innerHTML = `<thead><tr><th>#</th><th>${t('thHs4')}</th><th>${t('chap')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thChg')}</th><th class="num">${t('thVf0')}</th><th>${t('thStgs')}</th><th>${t('thTopLine')}</th></tr></thead><tbody>` +
+    rows.map((r, i) => { const ch = r.vp ? (r.v / r.vp - 1) * 100 : null; return `<tr class="click" data-k="${r.k}"><td class="muted">${i + 1}</td><td class="code">${r.k}</td><td class="small">${esc((chName[+r.k.slice(0, 2)] || '').slice(0, 50))}</td><td class="num"><b>${eur(r.v)}</b></td><td class="num ${ch > 0 ? 'delta-up' : 'muted'}">${ch === null ? '–' : (ch >= 0 ? '+' : '') + nf(ch, 0) + '%'}</td><td class="num">${r.v ? pc(r.vf, r.v) : '–'}</td><td>${r.stg.map(x => `<span class="pill">${esc(x)}</span>`).join(' ')}</td><td class="small"><span class="code">${cnFmt(r.top.cn)}</span> ${esc(r.top.desc.slice(0, 70))}${r.top.desc.length > 70 ? '…' : ''} · ${eur(r.top.v)}</td></tr>`; }).join('') + '</tbody>';
+  $('#topProd').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S.sort = 'value'; $('#fSort').value = 'value'; gotoSearch({ q: tr.dataset.k }); });
+}
+const IMP = [
+  { k: 'mfn0', f: l => l.already0, color: 'var(--muted-bar)' },
+  { k: 'cepa0', f: l => !l.already0 && l.zeroYear === 0, color: 'var(--accent)' },
+  { k: 'stage', f: l => !l.already0 && l.zeroYear > 0, color: 'var(--s2)' },
+  { k: 'none', f: l => !l.already0 && l.zeroYear === null, hatch: true },
+];
+const swatch = c => c.hatch ? 'class="hatch"' : `style="background:${c.color}"`;
+function stackHtml(vals, h) {
+  return `<div class="stack" style="height:${h}px">${IMP.map((c, i) => vals[i] > 0 ? `<div data-j="${i}"${c.hatch ? ' class="hatch"' : ''} style="flex:${vals[i]} 1 0${c.color ? ';background:' + c.color : ''}"></div>` : '').join('')}</div>`;
+}
+function renderImpact() {
+  const v = IMP.map(c => sum(L.filter(c.f), l => l.v)), n = IMP.map(c => L.filter(c.f).length);
+  $('#impactBar').innerHTML = stackHtml(v, 34) + `<div class="implg">${IMP.map((c, i) => `<div class="it"><i ${swatch(c)}></i><div><b>${pc(v[i], VTOT)}</b>${t('imp_' + c.k)}<div class="muted small">${eur(v[i])} · ${nf(n[i], 0)} ${t('lines')}</div></div></div>`).join('')}</div>`;
+  $('#impactBar').querySelectorAll('.stack div').forEach(d => { const i = +d.dataset.j; d.onmousemove = e => showTip(e, `<b>${t('imp_' + IMP[i].k)}</b><br>${eur(v[i])} (${pc(v[i], VTOT)})<br>${nf(n[i], 0)} ${t('lines')}`); d.onmouseleave = hideTip; });
+  const g = {}; L.forEach(l => { if (l.v) (g[l.cn.slice(0, 4)] = g[l.cn.slice(0, 4)] || []).push(l); });
+  const rows = Object.entries(g).map(([k, ls]) => {
+    const parts = IMP.map(c => sum(ls.filter(c.f), l => l.v));
+    const aff = ls.filter(l => IMP[1].f(l) || IMP[2].f(l));
+    return { k, ls, parts, v: sum(ls, l => l.v), aff: parts[1] + parts[2], s0: sum(ls, l => dutyMfn(l) - dutyAt(l, 0)), sF: sum(ls, l => dutyMfn(l) - dutyAt(l, MAXY)), top: aff.length ? aff.reduce((a, b) => b.v > a.v ? b : a) : null };
+  }).filter(r => r.aff > 0).sort((a, b) => b.aff - a.aff).slice(0, 20);
+  const cell = (x, tot) => x ? `${eur(x)}<div class="muted small">${pc(x, tot, 0)}</div>` : '<span class="muted">–</span>';
+  $('#impactTbl').innerHTML = `<thead><tr><th>#</th><th>${t('thHs4')}</th><th>${t('thTopLine')}</th><th class="num">${t('thExp', { y: LY })}</th><th style="width:120px">${t('thMix')}</th><th class="num">${t('thMfn0')}</th><th class="num">${t('thCepa0')}</th><th class="num">${t('thStage')}</th><th class="num">TRQ/X</th><th class="num">${t('thSave0')}</th><th class="num">${t('thSaveF')}</th></tr></thead><tbody>` +
+    rows.map((r, i) => `<tr class="click" data-k="${r.k}"><td class="muted">${i + 1}</td><td class="code">${r.k}</td><td class="small">${r.top ? `<span class="code">${cnFmt(r.top.cn)}</span> ${esc(r.top.desc.slice(0, 60))}${r.top.desc.length > 60 ? '…' : ''}` : ''}<div class="muted">${esc((chName[+r.k.slice(0, 2)] || '').slice(0, 50))}</div></td><td class="num"><b>${eur(r.v)}</b></td><td>${stackHtml(r.parts, 10)}</td><td class="num">${cell(r.parts[0], r.v)}</td><td class="num">${cell(r.parts[1], r.v)}</td><td class="num">${cell(r.parts[2], r.v)}</td><td class="num">${cell(r.parts[3], r.v)}</td><td class="num">${r.s0 ? eur(r.s0) : '–'}</td><td class="num"><b>${r.sF ? eur(r.sF) : '–'}</b></td></tr>`).join('') + '</tbody>';
+  $('#impactTbl').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S.sort = 'value'; $('#fSort').value = 'value'; gotoSearch({ q: tr.dataset.k }); });
+}
+function renderHeat() {
+  const metric = $('#heatMetric').value || 'exp';
+  const stats = {};
+  for (let c = 1; c <= 97; c++) {
+    const ls = L.filter(l => l.ch === c); if (!ls.length) continue;
+    const nums = ls.filter(l => l.num !== null), v = sum(ls, l => l.v);
+    stats[c] = { n: ls.length, v, exp: Math.sqrt(v), free0: 100 * ls.filter(l => isFree(l, 0)).length / ls.length, pending: ls.filter(l => !isFree(l, 0)).length, mfn: nums.length ? sum(nums, l => l.num) / nums.length : null };
+  }
+  const vals = Object.values(stats).map(s => s[metric]).filter(v => v !== null);
+  const max = metric === 'free0' ? 100 : Math.max(...vals, 1);
+  let h = '';
+  for (let c = 1; c <= 100; c++) {
+    const s = stats[c];
+    if (!s || c > 97) { h += `<div class="empty" aria-hidden="true">${c <= 97 ? String(c).padStart(2, '0') : ''}</div>`; continue; }
+    const v = s[metric], col = v === null ? { bg: 'var(--surface-2)', fg: 'var(--ink-2)' } : seqColor(v / max * 0.999);
+    h += `<div data-c="${c}" style="background:${col.bg};color:${col.fg}">${String(c).padStart(2, '0')}</div>`;
+  }
+  $('#heat').innerHTML = h;
+  $('#heat').querySelectorAll('div[data-c]').forEach(d => {
+    const c = +d.dataset.c, s = stats[c];
+    d.onmousemove = e => showTip(e, `<b>${t('chap')} ${String(c).padStart(2, '0')}</b> ${esc(chName[c] || '')}<br>${t('exportsY', { y: LY })}: <b>${eur(s.v)}</b><br>${s.n} ${t('lines')} · ${nf(s.free0)}% ${t('freeT0')}<br>${s.pending} ${t('lines')} ${t('pendingT0s')}<br>${t('avgMfn')}: ${s.mfn === null ? '–' : nf(s.mfn) + '%'}`);
+    d.onmouseleave = hideTip; d.onclick = () => { hideTip(); gotoSearch({ ch: c }); };
+  });
+  const lbl = { exp: ['€0', eur(max * max)], free0: ['0%', '100%'], pending: ['0', String(max)], mfn: ['0%', nf(max) + '%'] }[metric];
+  $('#heatLegend').innerHTML = `<span>${lbl[0]}</span><span class="ramp">${rampColors().map(v => `<span style="background:${v}"></span>`).join('')}</span><span>${lbl[1]}</span><span class="spacer"></span><span>${t('noLines')}</span>`;
+}
+$('#heatMetric').onchange = renderHeat;
+
+/* ================= CARI ================= */
+const S = { q: '', stg: '', ch: '', pending: false, year: 0, limit: 200, sort: 'value', res: [] };
+function fillSelects() {
+  const keep = [$('#fStg').value, $('#fCh').value, $('#fSort').value || 'value', $('#heatMetric').value || 'exp'];
+  $('#fStg').innerHTML = `<option value="">${t('allStg')}</option>` + GROUPS.map(g => `<option value="grp:${g}">${g === 'TRQ' ? 'TRQ (all)' : g}${DIR === 'eu' && ['B3', 'C'].includes(g) ? ' (+EP)' : ''}</option>`).join('') +
+    [...new Set(L.map(l => l.stg))].filter(x => !GROUPS.includes(x)).sort().map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  let ch = `<option value="">${t('allCh')}</option>`;
+  for (let c = 1; c <= 97; c++) if (L.some(l => l.ch === c)) ch += `<option value="${c}">${String(c).padStart(2, '0')} ${esc((chName[c] || '').slice(0, 55))}</option>`;
+  $('#fCh').innerHTML = ch;
+  $('#fSort').innerHTML = `<option value="value">${t('sortVal')}</option><option value="code">${t('sortCode')}</option>`;
+  $('#heatMetric').innerHTML = [['exp', t('mExp', { y: LY })], ['pending', t('mPend')], ['free0', t('mFree')], ['mfn', t('mMfn')]].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  [$('#fStg').value, $('#fCh').value, $('#fSort').value, $('#heatMetric').value] = keep;
+}
+function matchQ(l, q) {
+  if (!q) return true;
+  const toks = q.toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  const codes = toks.filter(x => /^\d[\d.]*$/.test(x)).map(x => x.replace(/\./g, ''));
+  const words = toks.filter(x => !/^\d[\d.]*$/.test(x));
+  if (codes.length && !codes.some(c => l.cn.startsWith(c))) return false;
+  const d = l.desc.toLowerCase();
+  return words.every(w => d.includes(w) || (SYN[w] || []).some(s => d.includes(s)));
+}
+function runSearch() {
+  const k = S.year;
+  S.res = L.filter(l => matchQ(l, S.q) && (!S.ch || l.ch === +S.ch) && (!S.stg || (S.stg.startsWith('grp:') ? l.group === S.stg.slice(4) : l.stg === S.stg)) && (!S.pending || !isFree(l, 0)));
+  if (S.sort === 'value') S.res.sort((a, b) => b.v - a.v || a.cn.localeCompare(b.cn));
+  $('#resCount').textContent = t('found', { n: nf(S.res.length, 0), y: LY, v: eur(sum(S.res, l => l.v)) });
+  $('#yLbl1').textContent = ylabel(k);
+  const rows = S.res.slice(0, S.limit);
+  $('#resTable').innerHTML = `<thead><tr><th>${t('thCode')}</th><th>${t('thDesc')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thMfn')}</th><th>${t('thStg')}</th><th class="num">${t('thRate', { k: esc(ylabel(k)) })}</th><th>${t('thFreeAt')}</th><th>${t('thPsr')}</th></tr></thead><tbody>` +
+    rows.map(l => `<tr class="click" data-i="${l.i}"><td class="code">${cnFmt(l.cn)}</td><td class="trunc">${esc(l.desc)}</td><td class="num">${l.v ? eur(l.v) : '<span class="muted">–</span>'}</td><td class="num">${esc(l.base)}</td><td><span class="pill${l.stg === 'X' ? ' x' : ''}">${esc(l.stg)}</span></td><td class="num">${isFree(l, k) ? '<span class="pill free">0</span>' : esc(rateText(l, k))}</td><td class="small">${freeAtText(l)}</td><td class="small">${l.psr.length ? psrTags(l).join(', ') || t('seeRule') : `<span class="muted">${t('checkManual')}</span>`}</td></tr>`).join('') + '</tbody>';
+  $('#resTable').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openDetail(L[+tr.dataset.i]));
+  $('#moreBtn').style.display = S.res.length > S.limit ? '' : 'none';
+}
+let deb; $('#q').oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.q = e.target.value.trim(); S.limit = 200; runSearch(); }, 160); };
+$('#fStg').onchange = e => { S.stg = e.target.value; runSearch(); };
+$('#fCh').onchange = e => { S.ch = e.target.value; runSearch(); };
+$('#fSort').onchange = e => { S.sort = e.target.value; runSearch(); };
+$('#fPending').onchange = e => { S.pending = e.target.checked; runSearch(); };
+$('#yr1').oninput = e => { S.year = +e.target.value; runSearch(); };
+$('#moreBtn').onclick = () => { S.limit += 400; runSearch(); };
+function gotoSearch({ q = '', stg = '', ch = '', pending = false }) {
+  Object.assign(S, { q, stg: stg ? (GROUPS.includes(stg) ? 'grp:' + stg : stg) : '', ch: String(ch || ''), pending, limit: 200 });
+  $('#q').value = q; $('#fStg').value = S.stg; $('#fCh').value = S.ch; $('#fPending').checked = pending;
+  openTab('cari'); runSearch();
+}
+$('#exportBtn').onclick = () => {
+  const k = S.year, q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['CN 2023', t('thDesc'), ...YEARS.map(y => 'Export ' + y + ' (EUR)'), t('thMfn'), t('thStg'), t('thRate', { k: ylabel(k) }), t('thFreeAt'), 'PSR HS', 'PSR rule'];
+  const rows = S.res.map(l => [l.cn, l.desc, ...YEARS.map((_, j) => l.tv ? l.tv[j] : 0), l.base, l.stg, rateText(l, k), freeAtText(l),
+    l.psr.map(j => D.psr[j].hs + (D.psr[j].label ? ' ' + D.psr[j].label : '')).join(' | '), l.psr.map(j => D.psr[j].rule).filter(Boolean).join(' | ')]);
+  const blob = new Blob(['\uFEFF' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'IEU-CEPA_search.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ================= DETAIL ================= */
+const drawer = $('#drawer');
+function openDetail(l) {
+  const path = Array.from({ length: MAXY + 1 }, (_, k) => k);
+  const quota = D.quota.filter(q => l.cn.startsWith(q[0].replace(/\D/g, '')));
+  const cum = D.cumul.filter(c => c[0].split(/[,\s]+/).some(code => code && l.cn.startsWith(code)));
+  const mod = modText(l);
+  const maxV = l.tv ? Math.max(...l.tv, 1) : 1;
+  drawer.innerHTML = `<button class="btn close" id="closeD">${t('close')} ✕</button>
+    <div class="muted small">${t('dChapter')} ${String(l.ch).padStart(2, '0')} · ${esc(chName[l.ch] || '')}</div>
+    <h3>${cnFmt(l.cn)}</h3>
+    <p style="margin:4px 0 12px">${esc(l.desc)}</p>
+    <div class="stats"><span class="muted">${t('dMfn')}</span><b>${esc(l.base)}${l.num !== null ? ' %' : ''}</b><span class="muted">${t('dStg')}</span><b>${esc(l.stg)}</b><span class="muted">${t('dFull')}</span><b>${l.already0 ? t('already0') : l.zeroYear === null ? (l.trq ? t('dTrq') : t('dExcl')) : esc(ylabel(l.zeroYear))}</b>
+    ${l.num > 0 ? `<span class="muted">${t('dMargin')}</span><b>${nf(l.num * (1 - l.frac(0)), 2)} ${t('dPts')}</b>` : ''}</div>
+    <h4>${t('dExport')}</h4>
+    ${l.tv && l.tv.some(v => v > 0) ? `<div class="minibars">${YEARS.map((y, j) => `<div><span class="v">${eur(l.tv[j])}</span><span class="b" style="height:${Math.max(2, 60 * l.tv[j] / maxV)}px"></span><span>${y}</span></div>`).join('')}</div>
+      ${l.num > 0 && l.v ? `<p class="small">${t('dDuty', { a: '<b>' + eur(dutyMfn(l)) + '</b>', b: '<b>' + eur(dutyAt(l, 0)) + '</b>' })}</p>` : ''}`
+      : `<p class="small muted">${t('dNoTrade', { ys: YEARS.join('–') })}</p>`}
+    ${DIR === 'id' && l.tv ? `<p class="small muted">${t('x_alloc', { h: l.cn.slice(0, 6), v: eur(TR.h6[l.cn.slice(0, 6)][YEARS.length - 1]), y: LY, n: L.filter(x => x.cn.slice(0, 6) === l.cn.slice(0, 6)).length })}</p>` : ''}${DIR === 'id' && l.mark ? `<div class="note">${t('dStar')}</div>` : ''}
+    <h4>${t('dModal')}</h4><p class="small">${esc(mod)}</p>
+    ${l.zeroYear > 0 && !l.already0 ? `<h4>${t('dPath')}</h4><div id="dChart"></div>` : ''}
+    <details><summary class="small muted" style="cursor:pointer;margin-top:6px">${t('dTable')}</summary><table class="small"><thead><tr><th>${t('year')}</th><th class="num">${t('thRate', { k: '' })}</th><th class="num">${t('dRemain')}</th></tr></thead><tbody>${path.map(k => `<tr><td>${esc(ylabel(k))}</td><td class="num">${isFree(l, k) ? '<span class="pill free">0</span>' : esc(rateText(l, k))}</td><td class="num muted">${l.trq || l.stg === 'X' || l.already0 ? '' : Math.round(l.frac(k) * 100) + '%'}</td></tr>`).join('')}</tbody></table></details>
+    <h4>${t('dRoo')}</h4>
+    ${l.psr.length ? l.psr.map(j => { const p = D.psr[j]; return `<div class="rule"><div class="hs">HS ${esc(p.sub ? p.parent : p.hs)}${p.label ? ' · ' + esc(p.label) : ''}</div><div>${esc(p.rule) || `<span class="muted">${t('subRows')}</span>`}</div>${p.cmt ? `<div class="small muted">${esc(p.cmt)}</div>` : ''}</div>`; }).join('')
+      : `<div class="note">${t('dUnmapped', { c: String(l.ch).padStart(2, '0') })}</div>`}
+    ${l.psr.length && D.psr[l.psr[0]].secNote ? `<details><summary class="small muted" style="cursor:pointer">${t('dSecNote', { s: esc(D.psr[l.psr[0]].sec) })}</summary><p class="small">${esc(D.psr[l.psr[0]].secNote)}</p></details>` : ''}
+    ${quota.length ? `<div class="note">${t('dQuota', { r: '<b>' + esc(quota[0][2]) + '</b>', q: '<b>' + esc(quota[0][3]) + '</b>', p: esc(quota[0][1]) })}</div>` : ''}
+    ${cum.length ? `<div class="note">${t('dCum', { c: '<b>' + esc(cum.map(c => c[1]).join('; ')) + '</b>' })}</div>` : ''}
+    <p class="small muted" style="margin-top:18px">${t('dSource')}</p>`;
+  drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+  $('#closeD').onclick = closeDetail;
+  const dc = $('#dChart');
+  if (dc) lineChart(dc, [{ pts: path.map(k => l.frac(k) * 100), color: 'var(--accent)' }], { yMax: 100, yFmt: v => Math.round(v) + '%', sel: S.year, tipF: k => `<b>${esc(ylabel(k))}</b><br>${esc(rateText(l, k))}<br>${t('dRemain')}: ${Math.round(l.frac(k) * 100)}%` });
+}
+function closeDetail() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+/* ================= SIMULASI ================= */
+let simYear = 0;
+function renderSim() {
+  const k = simYear; $('#yLbl2').textContent = ylabel(k);
+  const tot = L.length, yrs = Array.from({ length: MAXY + 1 }, (_, y) => y);
+  const freeL = yrs.map(y => 100 * L.filter(l => isFree(l, y)).length / tot);
+  const freeV = yrs.map(y => 100 * sum(L.filter(l => isFree(l, y)), l => l.v) / VTOT);
+  const duty = yrs.map(y => sum(L, l => dutyAt(l, y)));
+  const mfnDuty = sum(L, dutyMfn);
+  $('#simKpis').innerHTML = kpiHtml([
+    [nf(freeL[k]) + '%', t('kFreeLines', { k: ylabel(k) })],
+    [nf(freeV[k]) + '%', t('kFreeVal', { k: ylabel(k) })],
+    [eur(duty[k]), t('kDuty', { k: ylabel(k) }), `MFN: ${eur(mfnDuty)}`, 'mute'],
+    [eur(mfnDuty - duty[k]), t('kSave', { k: ylabel(k) }), t('kSaveN', { y: LY }), 'alt'],
+  ]);
+  const lo = Math.floor(Math.min(...freeL, ...freeV) / 5) * 5 - 5;
+  lineChart($('#lineFree'), [{ pts: freeL, color: 'var(--accent)', label: t('serPos') }, { pts: freeV, color: 'var(--s2)', label: t('serVal') }],
+    { yMax: 100, yMin: Math.max(0, lo), yFmt: v => nf(v, 0) + '%', sel: k, tipF: y => `<b>${esc(ylabel(y))}</b><br>${t('serPos')}: ${nf(freeL[y])}%<br>${t('serVal')}: ${nf(freeV[y])}%` });
+  lineChart($('#lineDuty'), [{ pts: duty, color: 'var(--accent)', label: t('serDuty') }],
+    { yMax: mfnDuty * 1.12, yFmt: v => eur(v), sel: k, ref: { v: mfnDuty, label: t('mfnRef') + ' ' + eur(mfnDuty) }, tipF: y => `<b>${esc(ylabel(y))}</b><br>${t('serDuty')}: ${eur(duty[y])}<br>${t('mfnRef')}: ${eur(mfnDuty)}` });
+  const secs = [...new Set(Object.values(chSec))];
+  $('#secTable').innerHTML = `<thead><tr><th>${t('thSec')}</th><th>${t('thSecDesc')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thLines')}</th><th class="num">${t('thFree0')}</th>${k ? `<th class="num">${t('thFreeK', { k: esc(ylabel(k)) })}</th>` : ''}<th class="num">${t('thValFreeK', { k: esc(ylabel(k)) })}</th><th style="width:18%"></th></tr></thead><tbody>` +
+    secs.map(sc => {
+      const ls = L.filter(l => chSec[l.ch] === sc); if (!ls.length) return '';
+      const f0 = ls.filter(l => isFree(l, 0)).length, fk = ls.filter(l => isFree(l, k)).length, v = sum(ls, l => l.v), vk = sum(ls.filter(l => isFree(l, k)), l => l.v);
+      return `<tr><td class="code">${esc(sc.replace('SECTION ', ''))}</td><td class="small">${esc((secName[sc] || '').slice(0, 80))}</td><td class="num">${eur(v)}</td><td class="num">${ls.length}</td><td class="num">${pc(f0, ls.length)}</td>${k ? `<td class="num">${pc(fk, ls.length)}</td>` : ''}<td class="num"><b>${v ? pc(vk, v) : '–'}</b></td><td><div class="bar" style="margin:6px 0"><span style="width:${v ? 100 * vk / v : 0}%"></span></div></td></tr>`;
+    }).join('') + '</tbody>';
+}
+$('#yr2').oninput = e => { simYear = +e.target.value; renderSim(); };
+const eifIn = $('#eifYear'); if (EIF) eifIn.value = EIF;
+eifIn.onchange = () => { const v = +eifIn.value; EIF = v >= 2020 && v <= 2050 ? v : 0; localStorage.setItem('ieucepa-eif', EIF || ''); renderAll(); };
+
+/* ================= UNGGULAN ================= */
+function renderCards() {
+  const PS = DIR === 'id' ? PRESETS_ID : PRESETS;
+  const cs = PS.map((p, i) => {
+    const ls = L.filter(l => p.codes.some(c => l.cn.startsWith(c)));
+    const v = sum(ls, l => l.v), vf = sum(ls.filter(l => isFree(l, 0)), l => l.v);
+    const nums = ls.filter(l => l.num > 0), avg = nums.length ? sum(nums, l => l.num) / nums.length : 0;
+    const maxY = Math.max(...ls.filter(l => l.zeroYear !== null && !l.already0).map(l => l.zeroYear), 0);
+    const tags = {}; ls.forEach(l => psrTags(l).forEach(g => tags[g] = (tags[g] || 0) + 1));
+    const topTag = Object.entries(tags).sort((a, b) => b[1] - a[1])[0];
+    return { i, p, ls, v, vf, avg, nums, maxY, nt: ls.filter(l => l.trq).length, nx: ls.filter(l => l.stg === 'X').length, topTag, save: sum(ls, l => dutyMfn(l) - dutyAt(l, 0)) };
+  }).filter(c => c.ls.length).sort((a, b) => b.v - a.v);
+  $('#cards').innerHTML = cs.map(c => `<div class="ccard" data-i="${c.i}" tabindex="0"><h3>${esc(c.p[LANG])}</h3><div class="codes">HS ${c.p.codes.join(', ')}</div>
+      <div class="small muted">${t('cExp', { y: LY })}</div><div style="display:flex;align-items:baseline;gap:8px"><span class="big">${eur(c.v)}</span><span class="small muted">${pc(c.v, TOT_LY)} ${t('cShare')}</span></div>
+      <div class="small muted" style="margin-top:8px">${t('cFree0')}: <b style="color:var(--ink)">${c.v ? pc(c.vf, c.v) : '–'}</b></div>
+      <div class="bar"><span style="width:${c.v ? 100 * c.vf / c.v : 0}%"></span></div>
+      <div class="stats"><span class="muted">${t('cSave')}</span><b>${eur(c.save)}</b>
+      <span class="muted">${t('cMfn')}</span><b>${c.nums.length ? nf(c.avg) + '%' : '–'}</b>
+      <span class="muted">${t('cLongest')}</span><b>${c.maxY ? esc(ylabel(c.maxY)) : ylabel(0)}</b>
+      <span class="muted">${t('cTrqX')}</span><b>${c.nt} / ${c.nx}</b>
+      <span class="muted">${t('cPsr')}</span><b>${c.topTag ? esc(c.topTag[0]) : '–'}</b></div></div>`).join('');
+  $('#cards').querySelectorAll('.ccard').forEach(c => { const go = () => { S.sort = 'value'; $('#fSort').value = 'value'; gotoSearch({ q: PS[+c.dataset.i].codes.join(' ') }); }; c.onclick = go; c.onkeydown = e => e.key === 'Enter' && go(); });
+}
+
+/* ================= ROO ================= */
+let rooCh = '';
+const GLOSS = {
+  id: [['Wholly obtained', 'Seluruhnya diperoleh atau diproduksi di negara Pihak, misalnya hasil tanaman, ternak, atau tangkapan ikan.'], ['CC', '<i>Change of Chapter</i>: bahan non-originating harus berasal dari bab HS (2 digit) yang berbeda dari produk akhir.'], ['CTH', '<i>Change of Tariff Heading</i>: perubahan pada pos 4 digit.'], ['CTSH', '<i>Change of Tariff Subheading</i>: perubahan pada subpos 6 digit.'], ['MaxNOM xx % (EXW)', 'Nilai maksimum bahan non-originating, dinyatakan sebagai persen dari harga <i>ex-works</i> produk.'], ['EXW', '<i>Ex-works price</i>: harga produk di pabrik.'], ['“… or …”', 'Aturan alternatif: cukup memenuhi salah satunya.']],
+  en: [['Wholly obtained', 'Entirely obtained or produced in a Party, e.g. crops, livestock, or fish caught.'], ['CC', '<i>Change of Chapter</i>: non-originating materials must come from a different HS chapter (2-digit) than the final product.'], ['CTH', '<i>Change of Tariff Heading</i>: change at the 4-digit level.'], ['CTSH', '<i>Change of Tariff Subheading</i>: change at the 6-digit level.'], ['MaxNOM xx % (EXW)', 'Maximum value of non-originating materials, as a percentage of the product\'s ex-works price.'], ['EXW', 'Ex-works price: the price of the product at the factory.'], ['“… or …”', 'Alternative rules: meeting either one is enough.']],
+};
+function renderRooStatic() {
+  const P = D.psr, rules = P.filter(p => p.rule), has = re => rules.filter(p => re.test(p.rule)).length;
+  $('#rooKpis').innerHTML = kpiHtml([
+    [P.length, t('rk1')], [has(/MaxNOM/), t('rk2')], [has(/\bCTH\b/), t('rk3')], [has(/wholly obtained/i), t('rk4')],
+    [pc(L.filter(l => l.psr.length).length, L.length), t('rk5')], [pc(sum(L.filter(l => l.psr.length), l => l.v), VTOT), t('rk6')],
+  ]);
+  let h = `<button data-c="" class="${rooCh ? '' : 'on'}">${t('allChapters')}</button>`, lastSec = '';
+  const seen = new Set();
+  P.forEach(p => { if (!p.ch || seen.has(p.ch)) return; seen.add(p.ch); if (p.sec !== lastSec) { h += `<div class="sec">${esc(p.sec)}</div>`; lastSec = p.sec; } h += `<button data-c="${esc(p.ch)}" class="${rooCh === p.ch ? 'on' : ''}">${String(p.ch).padStart(2, '0')} · ${esc(p.chDesc.slice(0, 46))}</button>`; });
+  $('#chList').innerHTML = h;
+  $('#chList').querySelectorAll('button').forEach(b => b.onclick = () => { rooCh = b.dataset.c; $('#chList').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderPsr(); });
+  $('#gloss').innerHTML = GLOSS[LANG].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#quotaTable').innerHTML = `<thead><tr><th>HS</th><th>${t('thProduct')}</th><th>${t('thAlt')}</th><th class="num">${t('thQuota')}</th></tr></thead><tbody>` + D.quota.map(r => `<tr><td class="code">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="num">${esc(r[3])}</td></tr>`).join('') + '</tbody>';
+  $('#cumTable').innerHTML = `<thead><tr><th>HS</th><th>${t('thCountry')}</th></tr></thead><tbody>` + D.cumul.map(r => `<tr><td class="code small" style="white-space:normal">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('') + '</tbody>';
+  renderPsr();
+}
+$('#rq').oninput = () => { clearTimeout(deb); deb = setTimeout(renderPsr, 160); };
+let psrLines; function calcPsrLines() { psrLines = D.psr.map(() => []); L.forEach(l => l.psr.forEach(j => psrLines[j].push(l))); }
+calcPsrLines();
+function renderPsr() {
+  const q = $('#rq').value.trim().toLowerCase(), qd = q.replace(/\./g, '');
+  const rows = D.psr.map((p, idx) => ({ p, idx })).filter(({ p }) => (!rooCh || p.ch === rooCh) && (!q || (p.rule + ' ' + p.hs + ' ' + (p.label || '') + ' ' + p.chDesc).toLowerCase().includes(q) || (/^\d+$/.test(qd) && p.lo != null && p.hi >= +qd.padEnd(6, '0') && p.lo <= +qd.padEnd(6, '9'))));
+  const first = rows[0] && rows[0].p;
+  $('#secNote').innerHTML = rooCh && first && first.secNote ? `<details class="note" style="background:var(--surface-2);color:var(--ink)"><summary style="cursor:pointer"><b>${t('dSecNote', { s: esc(first.sec) })}</b></summary><p class="small">${esc(first.secNote)}</p></details>` : '';
+  $('#psrTable').innerHTML = `<thead><tr><th style="width:150px">${t('thHs')}</th><th>${t('thRule')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thNLines')}</th></tr></thead><tbody>` +
+    rows.map(({ p, idx }) => { const ls = psrLines[idx];
+      return `<tr><td class="code small" style="white-space:normal">${p.sub ? '↳ ' + esc(p.label) : esc(p.hs)}${!p.sub && p.label ? '<br><span class="muted">' + esc(p.label) + '</span>' : ''}</td><td>${esc(p.rule) || `<span class="muted">${t('subRows')}</span>`}${p.cmt ? `<div class="small muted">${esc(p.cmt)}</div>` : ''}</td><td class="num">${!p.sub && ls.length ? eur(sum(ls, l => l.v)) : ''}</td><td class="num">${ls.length ? `<a href="#" data-lo="${p.lo}" data-hi="${p.hi}">${ls.length}</a>` : ''}</td></tr>`; }).join('') + '</tbody>';
+  $('#psrTable').querySelectorAll('a[data-lo]').forEach(a => a.onclick = e => { e.preventDefault(); const lo = +a.dataset.lo, hi = +a.dataset.hi; const codes = [...new Set(L.filter(l => { const c = +l.cn.slice(0, 6); return c >= lo && c <= hi; }).map(l => l.cn.slice(0, 6)))]; gotoSearch({ q: codes.length > 40 ? String(lo).padStart(6, '0').slice(0, 4) : codes.join(' ') }); });
+}
+
+/* ================= TEKS ================= */
+const EC_TEXTS = 'https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/indonesia/eu-indonesia-agreements/text-agreements_en';
+const ABBR = { TiG: ['Perdagangan Barang', 'Trade in Goods'], 'Annex 2A': ['Penghapusan Bea Masuk', 'Elimination of Customs Duties'], 'Rules of Origin': ['Ketentuan Asal Barang', 'Rules of Origin'], 'Customs and Trade Facilitation': ['Kepabeanan & Fasilitasi Perdagangan', 'Customs & Trade Facilitation'], 'Trade remedies': ['Pemulihan Perdagangan', 'Trade Remedies'], SPS: ['Sanitary & Phytosanitary', 'Sanitary & Phytosanitary'], 'Car Annex': ['Annex Kendaraan Bermotor', 'Motor Vehicles Annex'], TBT: ['Hambatan Teknis Perdagangan', 'Technical Barriers to Trade'], 'TIS and Investment': ['Perdagangan Jasa & Investasi', 'Trade in Services & Investment'], 'Capital Movement': ['Pergerakan Modal', 'Capital Movements'], 'Digital Trade': ['Perdagangan Digital', 'Digital Trade'], 'GI ANNEX': ['Annex Indikasi Geografis', 'Geographical Indications Annex'], 'IP Annex': ['Annex HKI', 'IP Annex'], 'IP(1)': ['Hak Kekayaan Intelektual', 'Intellectual Property'], GP: ['Pengadaan Pemerintah', 'Government Procurement'], 'SOE ANNEX': ['Annex BUMN', 'SOE Annex'], Competition: ['Persaingan, Subsidi & BUMN', 'Competition, Subsidies & SOEs'], ERM: ['Energi & Bahan Baku', 'Energy & Raw Materials'], TSGD: ['Perdagangan & Pembangunan Berkelanjutan', 'Trade & Sustainable Development'], SFS: ['Sistem Pangan Berkelanjutan', 'Sustainable Food Systems'], ECCB: ['Kerja Sama Ekonomi & Peningkatan Kapasitas', 'Economic Cooperation & Capacity Building'], SMEs: ['UMKM', 'SMEs'], 'Good Regulatory Practice': ['Praktik Regulasi yang Baik', 'Good Regulatory Practice'], Transparency: ['Transparansi', 'Transparency'], 'Bilateral Dialogue': ['Dialog Bilateral', 'Bilateral Dialogue'], 'DS Annexes': ['Annex Penyelesaian Sengketa', 'Dispute Settlement Annexes'], '- DS': ['Penyelesaian Sengketa', 'Dispute Settlement'], Exceptions: ['Pengecualian', 'Exceptions'], Institutional: ['Ketentuan Kelembagaan', 'Institutional Provisions'], 'Final provisions': ['Ketentuan Penutup', 'Final Provisions'], 'Initial provisions': ['Ketentuan Awal', 'Initial Provisions'], 'tariff schedule of EU': ['Jadwal Tarif EU', 'EU Tariff Schedule'], 'tariff schedule of INDONESIA': ['Jadwal Tarif Indonesia', 'Indonesia Tariff Schedule'], 'Cross-border-trade': ['Perdagangan Jasa Lintas Batas', 'Cross-border Trade in Services'], 'Specific commitments': ['Komitmen Spesifik', 'Specific Commitments'], 'Natural persons': ['Pergerakan Orang Perseorangan', 'Movement of Natural Persons'], 'Annex 8-D - MFN': ['Komitmen MFN', 'MFN Commitments'], 'Cross-border supply': ['Pasokan Jasa Lintas Batas', 'Cross-border Supply of Services'], 'liberalisation schedule': ['Jadwal Liberalisasi', 'Liberalisation Schedule'], 'Mode 4': ['Moda 4', 'Mode 4'], CMAA: ['Bantuan Administratif Timbal Balik Kepabeanan', 'Customs Mutual Administrative Assistance'], 'Palm oil': ['Protokol Minyak Sawit', 'Palm Oil Protocol'], EXPROPRIATION: ['Ekspropriasi', 'Expropriation'], 'COMPETENT AUTHORITIES': ['Otoritas Berwenang', 'Competent Authorities'], 'INVESTMENT PROTECTION': ['Perlindungan Investasi', 'Investment Protection'], 'RULES OF PROCEDURE': ['Hukum Acara', 'Rules of Procedure'], 'CODE OF CONDUCT': ['Kode Etik Panelis & Mediator', 'Code of Conduct'], OBJECTIVE: ['Tujuan & Definisi Umum', 'Objective & Definitions'], Preamble: ['Pembukaan', 'Preamble'], 'Table of Content': ['Daftar Isi', 'Table of Contents'] };
+function idTitle(f) { const k = Object.keys(ABBR).find(k => f.includes(k)); return k ? ABBR[k][LANG === 'id' ? 0 : 1] : ''; }
+function chNum(f) { const m = f.match(/Chapter\s*(\d+)/i); return m ? +m[1] : 999; }
+function renderDocs() {
+  const q = ($('#dq').value || '').toLowerCase();
+  const G = { CEPA: t('gCEPA'), Protokol: t('gProt'), IPA: t('gIPA') };
+  let h = '';
+  Object.keys(G).forEach(g => {
+    const ds = D.docs.filter(d => d.group === g && (!q || (d.file + ' ' + idTitle(d.file)).toLowerCase().includes(q))).sort((a, b) => chNum(a.file) - chNum(b.file) || a.file.localeCompare(b.file));
+    if (!ds.length) return;
+    h += `<tr><th colspan="2" style="position:static;padding-top:16px">${G[g]}</th></tr>` + ds.map(d => `<tr><td class="code small" style="white-space:nowrap">${chNum(d.file) < 999 ? t('chap') + ' ' + chNum(d.file) : ''}</td><td>${esc(d.file.replace(/\.pdf$/i, ''))}${idTitle(d.file) ? ` <span class="muted small">· ${esc(idTitle(d.file))}</span>` : ''}</td></tr>`).join('');
+  });
+  $('#docWarn').innerHTML = `<div class="note" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:240px">${t('docLinkNote')}</span><a class="btn" href="${EC_TEXTS}" target="_blank" rel="noopener" style="background:var(--accent);color:#fff;border-color:var(--accent);font-weight:620;text-decoration:none">${t('docOpen')} ↗</a></div>`;
+  $('#docTable').innerHTML = h || `<tr><td class="muted">${t('noDoc')}</td></tr>`;
+}
+$('#dq').oninput = renderDocs;
+
+/* ================= CATATAN ================= */
+function renderNotes() {
+  const _d = DIR; useDir('eu');
+  const um = L.filter(l => !l.psr.length), umH = [...new Set(um.map(l => l.cn.slice(0, 4)))].join(', ');
+  const nonAV = L.filter(l => l.num === null && l.base !== ''), vNonAV = sum(nonAV, l => l.v);
+  const unm = TR ? TR.unmatched : [], unmV = sum(unm, u => u[1]);
+  const n = { tot: nf(L.length, 0), nonAV: nf(nonAV.length, 0), trq: L.filter(l => l.trq).length, um: um.length, umH, psr: D.psr.length,
+    vNonAV: eur(vNonAV), pNonAV: pc(vNonAV, VTOT), unm: unm.length, unmV: eur(unmV), pUnm: pc(unmV, VTOT + unmV, 2), totLY: eur(TOT_LY), vtot: eur(VTOT),
+    meta: esc(TR ? TR.meta : ''), unmTop: unm.slice(0, 6).map(u => `${u[0]} (${eur(u[1])})`).join(', ') };
+  const ID = `<h2>Catatan metodologi</h2><p class="desc">Data dibangun pada ${esc(D.built)}.</p><ol class="small" style="padding-left:18px;line-height:1.65">
+    <li><b>Tarif:</b> <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code> (sheet <i>Tariff Schedule EU</i> & <i>Modality</i>), ${n.tot} pos CN 2023. Sheet <i>…8703</i> identik, tidak dipakai terpisah.</li>
+    <li><b>Tahun:</b> T+0 = saat berlaku; T+n = 1 Januari tahun ke-n sesudahnya. Kategori N tahap (B3=4, B5=6, B7=8, C=11, D=16): tarif = <code>dasar × (1 − (n+1)/N)</code>, 0% di T+(N−1), sesuai bunyi modalitas. Definisi “Year” tetap perlu dicek di Annex 2-A.</li>
+    <li><b>Bea non-ad valorem:</b> ${n.nonAV} pos memakai bea spesifik/campuran; ditampilkan sebagai “x% × tarif dasar” dan tidak ikut estimasi bea (nilai ekspornya ${n.vNonAV}, ${n.pNonAV}).</li>
+    <li><b>(EP):</b> hanya komponen ad valorem yang dihapus; bea <i>entry price</i> tetap. <b>TRQ:</b> ${n.trq} pos tidak disimulasikan (di luar kuota tetap MFN; volume kuota di Annex 2-A Section C belum dimasukkan). <i>TRQ-HS / B5</i> disimulasikan sebagai B5.</li>
+    <li><b>Ekspor:</b> Eurostat Comext DS-045409, impor EU27 (reporter EU27_2020) dari Indonesia, nilai EUR (basis CIF statistik impor EU). ${n.meta}. Total ${LY}: ${n.totLY}; tercatat per CN8 dan cocok persis dengan jadwal: ${n.vtot}. ${n.unm} kode CN8 (${n.unmV}, ${n.pUnm}) tidak cocok persis karena perubahan nomenklatur CN dan tidak dialokasikan ke pos tarif. Terbesar: ${n.unmTop}.</li>
+    <li><b>Estimasi bea & penghematan:</b> nilai ekspor ${LY} × tarif (MFN atau CEPA tahun itu), hanya pos ad valorem. Ini estimasi kasar dan statis: (a) dibandingkan dengan MFN, padahal banyak produk Indonesia saat ini sudah menikmati preferensi GSP EU, sehingga penghematan riil bisa lebih kecil; (b) mengasumsikan utilisasi preferensi 100% dan semua barang memenuhi ROO; (c) tidak memperhitungkan pertumbuhan atau pengalihan perdagangan; (d) TRQ dan X dihitung pada tarif MFN.</li>
+    <li><b>Persentase nilai:</b> “nilai bebas bea” memakai nilai ekspor yang cocok dengan pos tarif sebagai penyebut.</li>
+    <li><b>PSR:</b> <code>Annex 3-B … .xlsx</code>, ${n.psr} baris; pos CN dipetakan lewat 6 digit pertama ke rentang HS paling spesifik. Satu salah ketik di sumber diperbaiki (<code>315.81</code> → <code>7315.81</code>). ${n.um} pos tidak terpetakan (heading ${n.umH}), ditandai “cek manual”.</li>
+    <li><b>Penting:</b> dashboard ini alat bantu analisis, bukan teks hukum.</li></ol>
+    <h2 style="margin-top:18px">Cara memperbarui</h2><p class="small">Jalankan <code>Dashboard\\_build\\update_dashboard.ps1</code> (butuh Node.js). Tambahkan <code>-Eurostat</code> untuk mengunduh ulang data ekspor terbaru dari Eurostat sebelum membangun.</p>`;
+  const EN = `<h2>Methodology</h2><p class="desc">Data built on ${esc(D.built)}.</p><ol class="small" style="padding-left:18px;line-height:1.65">
+    <li><b>Tariffs:</b> <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code> (sheets <i>Tariff Schedule EU</i> & <i>Modality</i>), ${n.tot} CN 2023 lines. The <i>…8703</i> sheet is identical and not used separately.</li>
+    <li><b>Years:</b> T+0 = entry into force; T+n = 1 January of the n-th following year. N-stage categories (B3=4, B5=6, B7=8, C=11, D=16): rate = <code>base × (1 − (n+1)/N)</code>, 0% in T+(N−1), per the modality wording. Check the definition of “Year” in Annex 2-A.</li>
+    <li><b>Non-ad valorem duties:</b> ${n.nonAV} lines use specific/compound duties; shown as “x% × base rate” and excluded from duty estimates (their exports: ${n.vNonAV}, ${n.pNonAV}).</li>
+    <li><b>(EP):</b> only the ad valorem component is eliminated; the entry-price duty stays. <b>TRQ:</b> ${n.trq} lines are not simulated (out-of-quota stays MFN; quota volumes in Annex 2-A Section C not yet included). <i>TRQ-HS / B5</i> is simulated as B5.</li>
+    <li><b>Exports:</b> Eurostat Comext DS-045409, EU27 (reporter EU27_2020) imports from Indonesia, EUR values (CIF basis of EU import statistics). ${n.meta}. ${LY} total: ${n.totLY}; recorded at CN8 and exactly matched to the schedule: ${n.vtot}. ${n.unm} CN8 codes (${n.unmV}, ${n.pUnm}) do not match exactly due to CN nomenclature changes and are not allocated to tariff lines. Largest: ${n.unmTop}.</li>
+    <li><b>Duty and savings estimates:</b> ${LY} export value × rate (MFN or that year's CEPA rate), ad valorem lines only. A rough, static estimate: (a) compared with MFN, although many Indonesian products already enjoy EU GSP preferences, so real savings may be smaller; (b) assumes 100% preference utilisation and ROO compliance; (c) ignores growth and trade diversion; (d) TRQ and X lines stay at MFN.</li>
+    <li><b>Value shares:</b> “share of value duty-free” uses exports matched to tariff lines as the denominator.</li>
+    <li><b>PSR:</b> <code>Annex 3-B … .xlsx</code>, ${n.psr} rows; CN lines are mapped by their first 6 digits to the most specific HS range. One source typo is corrected (<code>315.81</code> → <code>7315.81</code>). ${n.um} lines are unmapped (headings ${n.umH}) and flagged “check manually”.</li>
+    <li><b>Important:</b> this dashboard is an analysis aid, not the legal text.</li></ol>
+    <h2 style="margin-top:18px">How to update</h2><p class="small">Run <code>Dashboard\\_build\\update_dashboard.ps1</code> (needs Node.js). Add <code>-Eurostat</code> to re-download the latest export data from Eurostat before building.</p>`;
+  useDir(_d);
+  $('#metodologi').innerHTML = (LANG === 'id' ? ID : EN) + notesID();
+}
+
+function notesID() {
+  if (!MODELS.id) return '';
+  const I = MODELS.id, Ls = I.L, n = { tot: nf(Ls.length, 0), rp: Ls.filter(l => l.num === null).length, trq: Ls.filter(l => l.trq).length, mop: Ls.filter(l => l.group === 'MOP').length, star: Ls.filter(l => l.mark).length,
+    um: (I.TR ? I.TR.unmatched.length : 0), meta: esc(I.TR ? I.TR.meta : ''), y: I.LY, tot2: eur(I.TOT_LY), vt: eur(I.VTOT) };
+  return LANG === 'id' ? `<h2 style="margin-top:22px">Sisi Indonesia (Akses ke ID)</h2><ol class="small" style="padding-left:18px;line-height:1.65">
+    <li><b>Tarif:</b> satu-satunya acuan adalah teks PDF <i>Chapter 2 - Appendix 2-A-2 - tariff schedule of INDONESIA</i> (474 halaman), diekstrak ke <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code>: ${n.tot} pos BTKI 2022, tarif dasar = MFN 1 Januari 2023.</li>
+    <li><b>Kategori:</b> A, B3, B5, B7, C, D memakai rumus yang sama dengan sisi EU. <i>B5_a</i> diperlakukan seperti “B5 50” di Annex 2-A (dipotong 50% sampai Tahun 4, 0% di Tahun 5). <i>MOP 50</i> (${n.mop} pos): tahun pengurangan 50% tidak tercantum di draf, jadi disimulasikan tetap tarif dasar. <i>TRQ-WI</i> (anggur, 1.985 t, 5%) dan <i>TRQ-SP</i> (spirits, 400 t, 5%) tidak disimulasikan. ${n.rp} pos bea spesifik (Rp) tidak ikut estimasi bea.</li>
+    <li><b>Impor:</b> ekspor EU27 ke Indonesia dari Eurostat Comext DS-045409 (data cermin). ${n.meta}. Total ${n.y}: ${n.tot2}. Kode CN8 EU tidak sama dengan BTKI 8 digit, jadi nilai dijumlah per HS6 lalu dibagi rata ke pos BTKI dalam HS6 itu; angka per pos adalah perkiraan, angka per HS4, bab, dan total lebih andal. ${n.um} HS6 tidak punya padanan pos BTKI. Data cermin bisa berbeda dari data impor BPS (CIF/FOB, waktu pencatatan, negara asal).</li>
+    <li><b>Estimasi bea:</b> nilai impor × tarif, dibandingkan dengan MFN. Ini potensi penerimaan bea masuk yang hilang, belum memperhitungkan fasilitas pembebasan bea yang sudah ada (mis. kawasan berikat, KITE, BMDTP) maupun perubahan volume impor.</li>
+    <li><b>Tanda (*):</b> ${n.star} pos dikecualikan dari ketentuan lisensi impor paragraf 8–9 Annex 2-A.</li></ol>`
+  : `<h2 style="margin-top:22px">Indonesian side (Access to Indonesia)</h2><ol class="small" style="padding-left:18px;line-height:1.65">
+    <li><b>Tariffs:</b> the sole reference is the PDF text <i>Chapter 2 - Appendix 2-A-2 - tariff schedule of INDONESIA</i> (474 pages), extracted to <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code>: ${n.tot} BTKI 2022 lines, base rate = MFN on 1 January 2023.</li>
+    <li><b>Categories:</b> A, B3, B5, B7, C, D use the same formula as the EU side. <i>B5_a</i> is treated like “B5 50” in Annex 2-A (cut by 50% until Year 4, 0% in Year 5). <i>MOP 50</i> (${n.mop} lines): the year of the 50% cut is blank in the draft, so it is simulated at the base rate. <i>TRQ-WI</i> (wine, 1,985 t, 5%) and <i>TRQ-SP</i> (spirits, 400 t, 5%) are not simulated. ${n.rp} specific-duty lines (Rp) are excluded from duty estimates.</li>
+    <li><b>Imports:</b> EU27 exports to Indonesia from Eurostat Comext DS-045409 (mirror data). ${n.meta}. ${n.y} total: ${n.tot2}. EU CN8 codes differ from BTKI 8-digit codes, so values are summed per HS6 and split evenly across the BTKI lines in that HS6; per-line values are estimates, HS4, chapter and total figures are more reliable. ${n.um} HS6 codes have no BTKI line. Mirror data can differ from BPS import data (CIF/FOB, timing, origin).</li>
+    <li><b>Duty estimates:</b> import value × rate, compared with MFN. This is potential forgone customs revenue, ignoring existing duty relief schemes (e.g. bonded zones, KITE, BMDTP) and volume changes.</li>
+    <li><b>Asterisk (*):</b> ${n.star} lines are exempt from the import-licensing provisions in paragraphs 8–9 of Annex 2-A.</li></ol>`;
+}
+/* ================= RINGKASAN EKSEKUTIF & BERANDA ================= */
+function dirStats(m) {
+  const Ls = m.L, v = IMP.map(c => sum(Ls.filter(c.f), l => l.v)), nums = Ls.filter(l => l.num !== null);
+  const g = {}; Ls.forEach(l => { if (l.v) (g[l.cn.slice(0, 4)] = g[l.cn.slice(0, 4)] || []).push(l); });
+  const hs4 = Object.entries(g).map(([k, ls]) => ({ k, v: sum(ls, l => l.v), vf: sum(ls.filter(l => isFree(l, 0)), l => l.v), sF: sum(ls, l => dutyMfn(l) - dutyAt(l, MAXY)) }));
+  return { m, v, n: Ls.length, n0: Ls.filter(l => isFree(l, 0)).length, nTX: Ls.filter(l => !l.already0 && l.zeroYear === null).length,
+    avg: nums.length ? sum(nums, l => l.num) / nums.length : 0, maxY: Math.max(0, ...Ls.filter(l => l.zeroYear !== null && !l.already0).map(l => l.zeroYear)),
+    s0: sum(Ls, l => dutyMfn(l) - dutyAt(l, 0)), sF: sum(Ls, l => dutyMfn(l) - dutyAt(l, MAXY)), hs4: hs4.sort((a, b) => b.v - a.v), bySave: [...hs4].sort((a, b) => b.sF - a.sF) };
+}
+function groupBars(el, cats, series, fmt) {
+  const W = el.clientWidth || 560, H = 240, m = { l: 62, r: 12, t: 14, b: 28 };
+  const max = Math.max(...series.flatMap(s => s.v), 1) * 1.1, y = v => m.t + (H - m.t - m.b) * (1 - v / max);
+  const cw = (W - m.l - m.r) / cats.length, bw = Math.max(10, Math.min(48, (cw - 28) / series.length));
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  for (let g = 0; g <= 4; g++) { const v = max * g / 4; s += `<line class="gridl" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  cats.forEach((c, i) => { const x0 = m.l + cw * i + (cw - bw * series.length - 2 * (series.length - 1)) / 2;
+    series.forEach((se, j) => { const x = x0 + j * (bw + 2), v = se.v[i], top = Math.min(y(v), y(0) - 4);
+      s += `<path class="gb" data-i="${i}" d="M${x},${y(0)} V${top + 4} a4,4 0 0 1 4,-4 h${bw - 8} a4,4 0 0 1 4,4 V${y(0)} z" fill="${se.color}"/>`; });
+    s += `<text x="${m.l + cw * i + cw / 2}" y="${H - 8}" text-anchor="middle">${c}</text>`; });
+  s += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  el.innerHTML = `<div style="margin-bottom:6px">${series.map(se => `<span class="lg"><i style="background:${se.color};height:10px;width:10px"></i>${esc(se.label)}</span>`).join('')}</div>` + s + '</svg>';
+  el.querySelectorAll('.gb').forEach(p => { const i = +p.dataset.i; p.onmousemove = e => showTip(e, `<b>${cats[i]}</b><br>` + series.map(se => `${esc(se.label)}: <b>${fmt(se.v[i])}</b>`).join('<br>')); p.onmouseleave = hideTip; });
+}
+function renderExec() {
+  const E = MODELS.eu, I = MODELS.id; if (!E || !I) return;
+  const se = dirStats(E), si = dirStats(I), y = E.LY, bal = E.TOT_LY - I.TOT_LY;
+  const dl = (a, b) => b ? `<span class="${a >= b ? 'delta-up' : ''}">${a >= b ? '▲' : '▼'} ${nf(Math.abs((a / b - 1) * 100), 1)}%</span> ${t('vsPrev', { p: E.YEARS[E.YEARS.length - 2] })}` : '';
+  $('#xKpis').innerHTML = kpiHtml([
+    [eur(E.TOT_LY), t('x_k1', { y }), dl(E.TOT_LY, E.TOT_PY)], [eur(I.TOT_LY), t('x_k2', { y }), dl(I.TOT_LY, I.TOT_PY), 'alt'],
+    [eur(Math.abs(bal)), t('x_k3', { y }), t(bal >= 0 ? 'x_k3s' : 'x_k3d'), 'mute'],
+    [pc(se.v[0] + se.v[1], E.VTOT), t('x_k4'), t('x_kNew', { p: pc(se.v[1], E.VTOT) })], [pc(si.v[0] + si.v[1], I.VTOT), t('x_k5'), t('x_kNew', { p: pc(si.v[1], I.VTOT) }), 'alt'],
+    [eur(se.s0), t('x_k6'), t('x_k6n', { v: eur(se.sF) })], [eur(si.s0), t('x_k7'), t('x_k7n', { v: eur(si.sF) }), 'alt'],
+  ]);
+  const acc = (st, key, dir) => `<div><h3 style="font-size:14px;margin:0 0 4px">${t(key)}</h3>${stackHtml(st.v, 28)}<div class="implg">${IMP.map((c, i) => `<div class="it"><i ${swatch(c)}></i><div><b>${pc(st.v[i], st.m.VTOT)}</b>${t('imp_' + c.k)}<div class="muted small">${eur(st.v[i])}</div></div></div>`).join('')}</div><button class="btn" style="margin-top:12px" data-go="${dir}">${t('open')}</button></div>`;
+  const curDir = DIR; useDir('eu'); const aE = acc(se, 'x_eu', 'eu'); useDir('id'); const aI = acc(si, 'x_id', 'id'); useDir(curDir);
+  $('#xAccess').innerHTML = aE + aI;
+  $('#xAccess').querySelectorAll('[data-go]').forEach(b => b.onclick = () => openMode(b.dataset.go, 'ringkasan'));
+  groupBars($('#xTrend'), E.YEARS, [{ label: t('x_ser1'), color: 'var(--accent)', v: E.TOTALS }, { label: t('x_ser2'), color: 'var(--s2)', v: I.TOTALS }], eur);
+  const ch = h => esc((chName[+h.slice(0, 2)] || '').slice(0, 42));
+  const kp = [t('x_kp1', { y, e: eur(E.TOT_LY), i: eur(I.TOT_LY), bal: t(bal >= 0 ? 'x_k3s' : 'x_k3d') + ' ' + eur(Math.abs(bal)) }),
+    t('x_kp2', { n: '<b>' + pc(se.v[1], E.VTOT) + '</b>', m: pc(se.v[0], E.VTOT), s: pc(se.v[2], E.VTOT), x: pc(se.v[3], E.VTOT) }),
+    t('x_kp3', { n: '<b>' + pc(si.v[1], I.VTOT) + '</b>', m: pc(si.v[0], I.VTOT), s: pc(si.v[2], I.VTOT), x: pc(si.v[3], I.VTOT) }),
+    t('x_kp4', { e: se.maxY, i: si.maxY }),
+    t('x_kp5', { h: se.bySave[0].k, d: ch(se.bySave[0].k), v: eur(se.bySave[0].sF) }), t('x_kp6', { h: si.bySave[0].k, d: ch(si.bySave[0].k), v: eur(si.bySave[0].sF) }), '<span class="muted">' + t('x_kp7') + '</span>'];
+  $('#xKey').innerHTML = kp.map(s => `<li>${s}</li>`).join('');
+  const row = (k, a, b) => `<tr><td>${t(k)}</td><td class="num">${a}</td><td class="num">${b}</td></tr>`;
+  $('#xCmp').innerHTML = `<thead><tr><th>${t('x_metric')}</th><th class="num">${t('x_colEU')}</th><th class="num">${t('x_colID')}</th></tr></thead><tbody>` +
+    row('x_r1', nf(se.n, 0) + ' <span class="muted small">CN 2023</span>', nf(si.n, 0) + ' <span class="muted small">BTKI 2022</span>') + row('x_r2', nf(se.avg) + '%', nf(si.avg) + '%') +
+    row('x_r3', pc(se.n0, se.n), pc(si.n0, si.n)) + row('x_r4', '<b>' + pc(se.v[0] + se.v[1], E.VTOT) + '</b>', '<b>' + pc(si.v[0] + si.v[1], I.VTOT) + '</b>') +
+    row('x_r5', pc(se.v[0], E.VTOT), pc(si.v[0], I.VTOT)) + row('x_r6', pc(se.v[1], E.VTOT), pc(si.v[1], I.VTOT)) + row('x_r7', pc(se.v[2], E.VTOT), pc(si.v[2], I.VTOT)) +
+    row('x_r8', nf(se.nTX, 0), nf(si.nTX, 0)) + row('x_r9', 'T+' + se.maxY, 'T+' + si.maxY) + row('x_r10', eur(se.s0), eur(si.s0)) + row('x_r11', '<b>' + eur(se.sF) + '</b>', '<b>' + eur(si.sF) + '</b>') + '</tbody>';
+  const top = (el, st, dir) => { $(el).innerHTML = `<thead><tr><th>HS4</th><th>${t('thDesc')}</th><th class="num">${y}</th><th class="num">${t('x_free0')}</th><th class="num">${t('thSaveF')}</th></tr></thead><tbody>` +
+    st.hs4.slice(0, 8).map(r => `<tr class="click" data-k="${r.k}"><td class="code">${r.k}</td><td class="small">${ch(r.k)}</td><td class="num"><b>${eur(r.v)}</b></td><td class="num">${pc(r.vf, r.v, 0)}</td><td class="num">${r.sF ? eur(r.sF) : '–'}</td></tr>`).join('') + '</tbody>';
+    $(el).querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { openMode(dir, 'cari'); S.sort = 'value'; $('#fSort').value = 'value'; gotoSearch({ q: tr.dataset.k }); }); };
+  top('#xTopEU', se, 'eu'); top('#xTopID', si, 'id');
+}
+function renderHome() {
+  const E = MODELS.eu, I = MODELS.id, se = E && dirStats(E), si = I && dirStats(I);
+  const cards = [['exec', '◆', t('h_exec'), E && I ? t('h_sX', { y: E.LY, v: eur(E.TOT_LY + I.TOT_LY) }) : ''], ['eu', '↗', t('h_eu'), se ? t('h_sEU', { p: pc(se.v[0] + se.v[1], E.VTOT) }) : ''],
+    ['id', '↙', t('h_id'), si ? t('h_sID', { p: pc(si.v[0] + si.v[1], I.VTOT) }) : ''], ['ppt', '▤', t('h_ppt'), t('h_sP')]];
+  $('#homeCards').innerHTML = cards.map(([m, ic, d, st]) => `<button class="hcard" data-m="${m}"><span class="hic">${ic}</span><span class="ht">${t('m_' + m)}</span><span class="hd">${d}</span><span class="hs">${st}</span><span class="ho">${t('open')}</span></button>`).join('');
+  $('#homeCards').querySelectorAll('.hcard').forEach(b => b.onclick = () => openMode(b.dataset.m));
+}
+function renderDirBanner() { $('#dirBanner').innerHTML = MODE === 'eu' || MODE === 'id' ? `<div class="dirban ${MODE}">${t(MODE === 'eu' ? 'dirEU' : 'dirID')}</div>` : ''; }
+/* ================= GENERATE PPT ================= */
+const PC = { navy: '10213A', blue: '257DE0', orange: 'F47230', grey: 'B0B6C0', slate: '4A5263', ink: '191919', ink2: '5F6673', wash: 'F1F4F8', head: '1757AC', line: 'D0D5DD' };
+const FONT = 'Segoe UI';
+const plain = h => String(h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+function pptTopics() {
+  const o = [['exec', t('p_exec')], ['eu', t('p_eu')], ['id', t('p_id')], ['sector', t('p_sector')]];
+  $('#pTopic').innerHTML = o.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+}
+function pptItems() {
+  const dir = $('#pDir').value || 'eu', PS = dir === 'id' ? PRESETS_ID : PRESETS, m = MODELS[dir];
+  let h = `<optgroup label="${esc(t('p_groups'))}">` + PS.map((p, i) => `<option value="p:${i}">${esc(p[LANG])}</option>`).join('') + '</optgroup>';
+  h += `<optgroup label="${esc(t('p_chapters'))}">`;
+  for (let c = 1; c <= 97; c++) if (m.L.some(l => l.ch === c)) h += `<option value="c:${c}">${t('chap')} ${String(c).padStart(2, '0')} · ${esc((chName[c] || '').slice(0, 50))}</option>`;
+  $('#pItem').innerHTML = h + '</optgroup>';
+}
+function pptOutline() {
+  const tp = $('#pTopic').value, sec = tp === 'sector';
+  $('#pSectorRow').hidden = !sec;
+  const O = { exec: ['p_o_title', 'p_o_trade', 'p_o_access', 'p_o_key', 'p_o_cmp', 'p_o_topEU', 'p_o_topID', 'p_o_src'],
+    eu: ['p_o_title', 'p_o_kpi', 'p_o_access1', 'p_o_stg', 'p_o_top', 'p_o_sim', 'p_o_ch', 'p_o_src'], id: ['p_o_title', 'p_o_kpi', 'p_o_access1', 'p_o_stg', 'p_o_top', 'p_o_sim', 'p_o_ch', 'p_o_src'],
+    sector: ['p_o_title', 'p_o_skpi', 'p_o_access1', 'p_o_lines', 'p_o_psr', 'p_o_src'] }[tp];
+  $('#pOutline').innerHTML = `<ol>${O.map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>`;
+}
+function newDeck(title, sub) {
+  const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.author = 'Wahyu Panji Sugiantoro'; pptx.title = title;
+  pptx.defineSlideMaster({ title: 'M', background: { color: 'FFFFFF' }, objects: [
+    { rect: { x: 0, y: 0, w: 13.33, h: 0.95, fill: { color: PC.navy } } },
+    { text: { text: 'IEU CEPA Dashboard', options: { x: 0.5, y: 7.08, w: 5, h: 0.3, fontSize: 9, color: '7A8394', fontFace: FONT } } },
+    { text: { text: 'Production by Wahyu Panji Sugiantoro', options: { x: 6.3, y: 7.08, w: 6, h: 0.3, fontSize: 9, color: '7A8394', align: 'right', fontFace: FONT } } } ],
+    slideNumber: { x: 12.45, y: 7.08, w: 0.5, h: 0.3, fontSize: 9, color: '7A8394' } });
+  const s = pptx.addSlide();
+  s.background = { color: PC.navy };
+  s.addShape(pptx.ShapeType.rect, { x: 0.6, y: 2.35, w: 0.12, h: 1.9, fill: { color: PC.blue } });
+  s.addText(title, { x: 0.95, y: 2.2, w: 11.5, h: 1.2, fontSize: 36, bold: true, color: 'FFFFFF', fontFace: FONT, valign: 'top' });
+  s.addText(sub, { x: 0.95, y: 3.45, w: 11.5, h: 0.9, fontSize: 16, color: 'C9D6EA', fontFace: FONT, valign: 'top' });
+  s.addText(`${t('p_date')}: ${new Date().toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })} · Production by Wahyu Panji Sugiantoro`, { x: 0.95, y: 6.3, w: 11.5, h: 0.4, fontSize: 11, color: '9FB2CF', fontFace: FONT });
+  return pptx;
+}
+function slide(pptx, title, src) {
+  const s = pptx.addSlide({ masterName: 'M' });
+  s.addText(title, { x: 0.5, y: 0.17, w: 12.3, h: 0.6, fontSize: 22, bold: true, color: 'FFFFFF', fontFace: FONT });
+  if (src) s.addText((LANG === 'id' ? 'Sumber: ' : 'Source: ') + src, { x: 0.5, y: 6.72, w: 12.3, h: 0.3, fontSize: 9, color: PC.ink2, fontFace: FONT, italic: true });
+  return s;
+}
+function kpiRow(pptx, s, items, y = 1.25, h = 1.35) {
+  const n = items.length, w = (12.3 - (n - 1) * 0.18) / n;
+  items.forEach(([v, l, note, col], i) => { const x = 0.5 + i * (w + 0.18);
+    s.addShape(pptx.ShapeType.rect, { x, y, w, h, fill: { color: PC.wash }, line: { color: PC.wash } });
+    s.addShape(pptx.ShapeType.rect, { x, y, w: 0.07, h, fill: { color: col || PC.blue }, line: { color: col || PC.blue } });
+    s.addText([{ text: plain(v), options: { fontSize: n > 5 ? 18 : 22, bold: true, color: PC.navy, breakLine: true } }, { text: plain(l), options: { fontSize: 10.5, color: PC.ink, breakLine: true } }, ...(note ? [{ text: plain(note), options: { fontSize: 8.5, color: PC.ink2 } }] : [])],
+      { x: x + 0.12, y: y + 0.05, w: w - 0.18, h: h - 0.1, valign: 'top', fontFace: FONT, margin: 4 }); });
+}
+function table(s, head, rows, { x = 0.5, w = 12.3, y = 1.2, colW, right = [], fs = 10, h } = {}) {
+  const H = head.map((x, i) => ({ text: plain(x), options: { bold: true, color: 'FFFFFF', fill: { color: PC.head }, align: right.includes(i) ? 'right' : 'left' } }));
+  const B = rows.map((r, ri) => r.map((c, i) => ({ text: plain(c), options: { align: right.includes(i) ? 'right' : 'left', fill: { color: ri % 2 ? 'FFFFFF' : 'F7F9FB' } } })));
+  s.addTable([H, ...B], { x, y, w, colW, fontSize: fs, fontFace: FONT, color: PC.ink, border: { type: 'solid', pt: 0.5, color: PC.line }, valign: 'middle', rowH: h || 0.32, autoPage: false });
+}
+const STK_COL = [PC.grey, PC.blue, PC.orange, PC.slate];
+function accessChart(pptx, s, groups, { x = 0.5, y = 1.25, w = 12.3, h = 3.2 } = {}) {
+  // groups: [{label, v:[4 values], tot}]
+  s.addChart(pptx.ChartType.bar, IMP.map((c, i) => ({ name: t('imp_' + c.k), labels: groups.map(g => g.label), values: groups.map(g => g.tot ? g.v[i] / g.tot : 0) })),
+    { x, y, w, h, barDir: 'bar', barGrouping: 'percentStacked', chartColors: STK_COL, showLegend: true, legendPos: 'b', legendFontSize: 10, legendFontFace: FONT,
+      showValue: true, dataLabelFormatCode: '0%', dataLabelColor: 'FFFFFF', dataLabelFontSize: 10, catAxisLabelFontSize: 11, valAxisHidden: true, valGridLine: { style: 'none' }, catAxisLabelFontFace: FONT });
+}
+function deckDir(dir) {
+  const cur = DIR; useDir(dir);
+  try {
+    const st = dirStats(M), name = t(dir === 'eu' ? 'm_eu' : 'm_id');
+    const pptx = newDeck(`IEU CEPA · ${name}`, t(dir === 'eu' ? 'dirEU' : 'dirID'));
+    const srcT = `${SHORT.tariff()}; ${SHORT.eurostat()}; ${SHORT.calc()}`;
+    let s = slide(pptx, t('p_o_kpi'), srcT);
+    const vM0 = st.v[0], vC0 = st.v[1];
+    kpiRow(pptx, s, [[eur(TOT_LY), t('k1', { y: LY }), TOT_PY ? (TOT_LY >= TOT_PY ? '▲ ' : '▼ ') + nf(Math.abs((TOT_LY / TOT_PY - 1) * 100), 1) + '% ' + t('k1n', { p: YEARS[YEARS.length - 2] }) : ''],
+      [pc(vM0, VTOT), t('k2a'), eur(vM0), PC.grey], [pc(vC0, VTOT), t('k2b'), eur(vC0)], [pc(st.v[2], VTOT), t('k5'), eur(st.v[2]), PC.orange]]);
+    kpiRow(pptx, s, [[pc(st.v[3], VTOT), t('k6'), eur(st.v[3]), PC.slate], [eur(st.s0), t('k3'), t('x_k6n', { v: eur(st.sF) })], [pc(st.n0, st.n), t('x_r3'), nf(st.n, 0) + ' ' + t('lines')], ['T+' + st.maxY, t('x_r9'), '']], 2.85);
+    s.addText(plain(t('k3n')), { x: 0.5, y: 4.45, w: 12.3, h: 0.4, fontSize: 10, color: PC.ink2, fontFace: FONT });
+    s = slide(pptx, t('impTitle'), srcT);
+    accessChart(pptx, s, [{ label: name, v: st.v, tot: VTOT }], { h: 2.2 });
+    s.addText(plain(t('impDesc', { y: LY })), { x: 0.5, y: 3.6, w: 12.3, h: 0.9, fontSize: 11, color: PC.ink2, fontFace: FONT, valign: 'top' });
+    s = slide(pptx, t('stgTitle'), `${SHORT.tariff()}; ${SHORT.modality()}; ${SHORT.eurostat()}`);
+    const G = GROUPS.map(g => ({ g, ls: L.filter(l => l.group === g) }));
+    s.addChart(pptx.ChartType.bar, [{ name: t('byValue'), labels: G.map(x => GLBL[x.g]), values: G.map(x => +(sum(x.ls, l => l.v) / 1e6).toFixed(1)) }],
+      { x: 0.5, y: 1.2, w: 7.6, h: 5.3, barDir: 'bar', chartColors: [PC.blue], showValue: true, dataLabelFormatCode: '#,##0', dataLabelFontSize: 9, catAxisLabelFontSize: 10, valAxisLabelFontSize: 9, catAxisOrientation: 'maxMin',
+        valGridLine: { color: 'E5E7EB', size: 0.5 }, showTitle: true, title: (LANG === 'id' ? 'Nilai ' : 'Value ') + LY + ' (EUR ' + (LANG === 'id' ? 'juta' : 'million') + ')', titleFontSize: 11 });
+    table(s, [t('thStg'), t('thLines'), t('byValue')], G.map(x => [GLBL[x.g], nf(x.ls.length, 0), eur(sum(x.ls, l => l.v))]), { x: 8.5, w: 4.3, y: 1.3, colW: [1.7, 1.0, 1.6], right: [1, 2], fs: 10 });
+    s = slide(pptx, t('topTitle').replace(/20/, '10') + ' (HS4)', `${SHORT.eurostat()}; ${SHORT.tariff()}; ${SHORT.calc()}`);
+    const P4 = {}; L.forEach(l => { if (l.v) { const k = l.cn.slice(0, 4); (P4[k] = P4[k] || []).push(l); } });
+    const top = Object.entries(P4).map(([k, ls]) => ({ k, ls, v: sum(ls, l => l.v), parts: IMP.map(c => sum(ls.filter(c.f), l => l.v)), sF: sum(ls, l => dutyMfn(l) - dutyAt(l, MAXY)) })).sort((a, b) => b.v - a.v).slice(0, 10);
+    table(s, ['HS4', t('thDesc'), t('thExp', { y: LY }), t('thMfn0'), t('thCepa0'), t('thStage'), 'TRQ/X', t('thSaveF')],
+      top.map(r => [r.k, (chName[+r.k.slice(0, 2)] || '').slice(0, 48), eur(r.v), pc(r.parts[0], r.v, 0), pc(r.parts[1], r.v, 0), pc(r.parts[2], r.v, 0), pc(r.parts[3], r.v, 0), r.sF ? eur(r.sF) : '–']),
+      { colW: [0.8, 4.1, 1.3, 1.2, 1.2, 1.2, 1.0, 1.5], right: [2, 3, 4, 5, 6, 7], fs: 10, h: 0.42 });
+    s = slide(pptx, t('simFreeTitle'), `${SHORT.tariff()}; ${SHORT.modality()}; ${SHORT.eurostat()}; ${SHORT.calc()}`);
+    const yrs = Array.from({ length: MAXY + 1 }, (_, k) => k), lab = yrs.map(k => ylabel(k));
+    const fL = yrs.map(k => L.filter(l => isFree(l, k)).length / L.length), fV = yrs.map(k => sum(L.filter(l => isFree(l, k)), l => l.v) / VTOT), du = yrs.map(k => +(sum(L, l => dutyAt(l, k)) / 1e6).toFixed(1));
+    s.addChart(pptx.ChartType.line, [{ name: t('serPos'), labels: lab, values: fL }, { name: t('serVal'), labels: lab, values: fV }],
+      { x: 0.5, y: 1.2, w: 6.1, h: 5.3, chartColors: [PC.blue, PC.orange], lineSize: 2, lineDataSymbol: 'none', valAxisLabelFormatCode: '0%', valAxisMinVal: Math.max(0, Math.floor(Math.min(...fL, ...fV) * 20) / 20 - 0.05), valAxisMaxVal: 1,
+        showLegend: true, legendPos: 'b', legendFontSize: 10, catAxisLabelFontSize: 9, valAxisLabelFontSize: 9, valGridLine: { color: 'E5E7EB', size: 0.5 }, showTitle: true, title: t('simFreeTitle'), titleFontSize: 11 });
+    s.addChart(pptx.ChartType.line, [{ name: t('serDuty') + ' (EUR ' + (LANG === 'id' ? 'juta' : 'million') + ')', labels: lab, values: du }],
+      { x: 6.75, y: 1.2, w: 6.05, h: 5.3, chartColors: [PC.blue], lineSize: 2, lineDataSymbol: 'none', valAxisMinVal: 0, showLegend: true, legendPos: 'b', legendFontSize: 10, catAxisLabelFontSize: 9, valAxisLabelFontSize: 9,
+        valGridLine: { color: 'E5E7EB', size: 0.5 }, showTitle: true, title: t('simDutyTitle') + ' · MFN ' + eur(sum(L, dutyMfn)), titleFontSize: 11 });
+    s = slide(pptx, t('chTitle'), `${SHORT.eurostat()}; ${SHORT.tariff()}`);
+    const rows = [];
+    for (let c = 1; c <= 97; c++) { const ls = L.filter(l => l.ch === c); if (!ls.length) continue; const pend = ls.filter(l => !isFree(l, 0)); const pv = sum(pend, l => l.v); if (pend.length) rows.push([c, ls, pend, pv]); }
+    rows.sort((a, b) => b[3] - a[3]);
+    table(s, [t('chap'), t('thDesc'), t('thExp', { y: LY }), t('pendingT0'), t('thLines'), 'B3', 'B5', 'B7', 'C/D', 'TRQ/X'],
+      rows.slice(0, 12).map(([c, ls, pend, pv]) => [String(c).padStart(2, '0'), (chName[c] || '').slice(0, 52), eur(sum(ls, l => l.v)), eur(pv), pend.length + '/' + ls.length,
+        ...['B3', 'B5', 'B7'].map(g => pend.filter(l => l.group === g).length || ''), pend.filter(l => l.group === 'C' || l.group === 'D').length || '', pend.filter(l => l.zeroYear === null).length || '']),
+      { colW: [0.6, 4.4, 1.2, 1.4, 0.9, 0.7, 0.7, 0.7, 0.8, 0.9], right: [2, 3, 4, 5, 6, 7, 8, 9], fs: 9.5, h: 0.38 });
+    srcSlide(pptx, ['tariffX', 'modality', 'psr', 'eurostatX', 'calc']);
+    return pptx;
+  } finally { useDir(cur); }
+}
+function deckSector(dir, item) {
+  const cur = DIR; useDir(dir);
+  try {
+    const [kind, idx] = item.split(':'), PS = dir === 'id' ? PRESETS_ID : PRESETS;
+    const codes = kind === 'p' ? PS[+idx].codes : [String(idx).padStart(2, '0')];
+    const label = kind === 'p' ? PS[+idx][LANG] : `${t('chap')} ${String(idx).padStart(2, '0')} · ${chName[+idx] || ''}`;
+    const ls = L.filter(l => codes.some(c => l.cn.startsWith(c))), v = sum(ls, l => l.v), parts = IMP.map(c => sum(ls.filter(c.f), l => l.v));
+    const nums = ls.filter(l => l.num > 0), maxY = Math.max(0, ...ls.filter(l => l.zeroYear !== null && !l.already0).map(l => l.zeroYear));
+    const name = t(dir === 'eu' ? 'm_eu' : 'm_id');
+    const pptx = newDeck(label, `${name} · HS ${codes.join(', ')}`);
+    const srcT = `${SHORT.tariff()}; ${SHORT.eurostat()}; ${SHORT.calc()}`;
+    let s = slide(pptx, t('p_o_kpi') + ' · ' + label.slice(0, 60), srcT);
+    kpiRow(pptx, s, [[eur(v), t('cExp', { y: LY }), pc(v, TOT_LY) + ' ' + t('cShare')], [pc(parts[0] + parts[1], v), t('cFree0'), t('x_kNew', { p: pc(parts[1], v) })],
+      [eur(sum(ls, l => dutyMfn(l) - dutyAt(l, 0))), t('cSave'), t('x_k6n', { v: eur(sum(ls, l => dutyMfn(l) - dutyAt(l, MAXY))) }), PC.orange], [nums.length ? nf(sum(nums, l => l.num) / nums.length) + '%' : '–', t('cMfn'), nf(ls.length, 0) + ' ' + t('lines')],
+      [maxY ? ylabel(maxY) : ylabel(0), t('cLongest'), ''], [ls.filter(l => l.trq).length + ' / ' + ls.filter(l => l.stg === 'X').length, t('cTrqX'), '', PC.slate]]);
+    accessChart(pptx, s, [{ label: label.slice(0, 40), v: parts, tot: v }], { y: 2.9, h: 2.0 });
+    s = slide(pptx, t('p_o_lines'), `${SHORT.tariff()}; ${SHORT.eurostat()}`);
+    const top = [...ls].sort((a, b) => b.v - a.v || a.cn.localeCompare(b.cn)).slice(0, 14);
+    table(s, [t('thCode'), t('thDesc'), t('thExp', { y: LY }), t('thMfn'), t('thStg'), t('thFreeAt')],
+      top.map(l => [cnFmt(l.cn), l.desc.slice(0, 85), l.v ? eur(l.v) : '–', l.base, l.stg, plain(freeAtText(l))]), { colW: [1.3, 6.4, 1.3, 1.0, 1.1, 1.2], right: [2, 3], fs: 9, h: 0.36 });
+    s = slide(pptx, t('p_o_psr'), SHORT.psr());
+    const seen = new Set(), rules = [];
+    [...ls].sort((a, b) => b.v - a.v).forEach(l => l.psr.forEach(j => { if (!seen.has(j) && rules.length < 8 && D.psr[j].rule) { seen.add(j); rules.push([D.psr[j].hs + (D.psr[j].label ? ' · ' + D.psr[j].label : ''), D.psr[j].rule]); } }));
+    table(s, [t('thHs'), t('thRule')], rules.map(r => [r[0].slice(0, 60), r[1].slice(0, 260)]), { colW: [3.2, 9.1], fs: 9, h: 0.55 });
+    srcSlide(pptx, ['tariffX', 'psr', 'eurostatX', 'calc']);
+    return pptx;
+  } finally { useDir(cur); }
+}
+function deckExec() {
+  renderExec();
+  const E = MODELS.eu, I = MODELS.id, se = dirStats(E), si = dirStats(I);
+  const pptx = newDeck(t('p_execTitle'), t('x_sub') + ' · ' + E.LY);
+  const srcB = `${SHORT.both()}; ${SHORT.eurostat()}; ${SHORT.calc()}`;
+  let s = slide(pptx, t('x_trendTitle'), SHORT.eurostat());
+  const bal = E.TOT_LY - I.TOT_LY;
+  kpiRow(pptx, s, [[eur(E.TOT_LY), t('x_k1', { y: E.LY }), ''], [eur(I.TOT_LY), t('x_k2', { y: E.LY }), '', PC.orange], [eur(Math.abs(bal)), t('x_k3', { y: E.LY }), t(bal >= 0 ? 'x_k3s' : 'x_k3d'), PC.slate]], 1.2, 1.2);
+  s.addChart(pptx.ChartType.bar, [{ name: t('x_ser1'), labels: E.YEARS, values: E.TOTALS.map(v => +(v / 1e9).toFixed(2)) }, { name: t('x_ser2'), labels: E.YEARS, values: I.TOTALS.map(v => +(v / 1e9).toFixed(2)) }],
+    { x: 0.5, y: 2.6, w: 12.3, h: 4.0, barDir: 'col', barGrouping: 'clustered', chartColors: [PC.blue, PC.orange], showValue: true, dataLabelFormatCode: '0.00', dataLabelFontSize: 10, showLegend: true, legendPos: 'b', legendFontSize: 10,
+      valGridLine: { color: 'E5E7EB', size: 0.5 }, catAxisLabelFontSize: 11, valAxisLabelFontSize: 9, showValAxisTitle: true, valAxisTitle: 'EUR ' + (LANG === 'id' ? 'miliar' : 'billion'), valAxisTitleFontSize: 10 });
+  s = slide(pptx, t('x_accTitle'), srcB);
+  accessChart(pptx, s, [{ label: t('x_colEU'), v: se.v, tot: E.VTOT }, { label: t('x_colID'), v: si.v, tot: I.VTOT }], { h: 3.6 });
+  s.addText(plain(t('x_accDesc', { y: E.LY })), { x: 0.5, y: 5.0, w: 12.3, h: 0.8, fontSize: 10.5, color: PC.ink2, fontFace: FONT, valign: 'top' });
+  s = slide(pptx, t('x_keyTitle'), srcB);
+  s.addText([...document.querySelectorAll('#xKey li')].map(li => ({ text: li.innerText, options: { bullet: { indent: 18 }, breakLine: true, paraSpaceAfter: 8 } })), { x: 0.6, y: 1.2, w: 12.1, h: 5.3, fontSize: 14, color: PC.ink, fontFace: FONT, valign: 'top' });
+  s = slide(pptx, t('x_cmpTitle'), `${SHORT.both()}; ${SHORT.modality()}; ${SHORT.eurostat()}; ${SHORT.calc()}`);
+  table(s, [t('x_metric'), t('x_colEU'), t('x_colID')], [...document.querySelectorAll('#xCmp tbody tr')].map(tr => [...tr.children].map(td => td.innerText)), { colW: [6.3, 3, 3], right: [1, 2], fs: 11, h: 0.42 });
+  for (const [key, el] of [['x_topEU', '#xTopEU'], ['x_topID', '#xTopID']]) {
+    s = slide(pptx, t(key), `${SHORT.eurostat()}; ${SHORT.both()}`);
+    table(s, [...document.querySelectorAll(el + ' thead th')].map(th => th.innerText), [...document.querySelectorAll(el + ' tbody tr')].map(tr => [...tr.children].map(td => td.innerText)), { colW: [1.0, 6.3, 1.6, 1.4, 2.0], right: [2, 3, 4], fs: 11, h: 0.45 });
+  }
+  srcSlide(pptx, ['tariff', 'tariffID', 'modality', 'psr', 'eurostat', 'eurostatID', 'calc']);
+  return pptx;
+}
+function srcSlide(pptx, keys) {
+  const s = slide(pptx, LANG === 'id' ? 'Sumber & catatan' : 'Sources & notes');
+  const map = k => k === 'tariffX' ? (DIR === 'id' ? 'tariffID' : 'tariff') : k === 'eurostatX' ? (DIR === 'id' ? 'eurostatID' : 'eurostat') : k;
+  const items = keys.map(map).map(k => plain(srcItem(k)));
+  items.push(LANG === 'id' ? 'Estimasi bea dibandingkan dengan tarif MFN, mengasumsikan utilisasi 100% dan ROO terpenuhi. Alat bantu analisis, bukan teks hukum.' : 'Duty estimates compare with MFN rates, assuming 100% utilisation and ROO compliance. An analysis aid, not the legal text.');
+  s.addText(items.map(x => ({ text: x, options: { bullet: { indent: 16 }, breakLine: true, paraSpaceAfter: 6 } })), { x: 0.6, y: 1.2, w: 12.1, h: 5.6, fontSize: 11, color: PC.ink, fontFace: FONT, valign: 'top' });
+}
+async function makePpt() {
+  if (typeof PptxGenJS === 'undefined') { $('#pStatus').textContent = t('p_nolib'); return; }
+  const tp = $('#pTopic').value, btn = $('#pGo');
+  btn.disabled = true; $('#pStatus').textContent = t('p_busy');
+  try {
+    const deck = tp === 'exec' ? deckExec() : tp === 'sector' ? deckSector($('#pDir').value, $('#pItem').value) : deckDir(tp);
+    const tag = tp === 'sector' ? ($('#pDir').value + '_' + $('#pItem').selectedOptions[0].textContent.replace(/[^\w]+/g, '-').slice(0, 40)) : tp;
+    const fn = `IEU-CEPA_${tag}_${LANG}_${new Date().toISOString().slice(0, 10)}.pptx`;
+    window.__lastDeck = deck;
+    await deck.writeFile({ fileName: fn });
+    $('#pStatus').textContent = t('p_done', { f: fn });
+  } catch (e) { console.error(e); $('#pStatus').textContent = t('p_err') + ' ' + e.message; }
+  finally { btn.disabled = false; }
+}
+function renderPptTab() {
+  const keep = [$('#pTopic').value, $('#pDir').value, $('#pItem').value];
+  pptTopics(); $('#pDir').innerHTML = `<option value="eu">${esc(t('m_eu'))}</option><option value="id">${esc(t('m_id'))}</option>`;
+  if (keep[0]) $('#pTopic').value = keep[0]; if (keep[1]) $('#pDir').value = keep[1];
+  pptItems(); if (keep[2]) $('#pItem').value = keep[2];
+  pptOutline();
+}
+$('#pTopic').onchange = pptOutline; $('#pDir').onchange = () => { pptItems(); pptOutline(); }; $('#pGo').onclick = makePpt;
+/* ================= SUMBER ================= */
+const docRel = () => EC_TEXTS;
+const EUROSTAT_DB = 'https://ec.europa.eu/eurostat/web/international-trade-in-goods/database';
+const EUROSTAT_API = 'https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409';
+function srcItem(key) {
+  const id = LANG === 'id', a = (href, txt) => href ? `<a href="${href}" target="_blank" rel="noopener">${txt}</a>` : txt;
+  switch (key) {
+    case 'tariff': return (id ? 'Jadwal tarif EU: ' : 'EU tariff schedule: ') + a(docRel('Appendix 2-A-1'), 'IEU CEPA, Chapter 2, Appendix 2-A-1 (Tariff Schedule of the European Union)') +
+      (id ? '; diolah dari file <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code>, sheet <i>Tariff Schedule EU</i> (CN 2023, base rate, staging category).' : '; processed from <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code>, sheet <i>Tariff Schedule EU</i> (CN 2023, base rate, staging category).');
+    case 'modality': return (id ? 'Modalitas staging & TRQ: ' : 'Staging modalities & TRQs: ') + a(docRel('Annex 2A'), 'IEU CEPA, Chapter 2, Annex 2-A (Elimination of Customs Duties)') +
+      (id ? '; bunyi modalitas dari sheet <i>Modality</i> di file Excel yang sama.' : '; modality wording from the <i>Modality</i> sheet of the same Excel file.');
+    case 'psr': return (id ? 'Aturan asal barang: ' : 'Rules of origin: ') + a(docRel('Rules of Origin'), 'IEU CEPA, Chapter 3 (Rules of Origin), Annex 3-B (Product-Specific Rules), Appendix 3-B-1 & 3-B-2') +
+      (id ? '; diolah dari file <code>Annex 3-B - Product-Specific Rules of Origin (EU-Indonesia CEPA).xlsx</code>.' : '; processed from <code>Annex 3-B - Product-Specific Rules of Origin (EU-Indonesia CEPA).xlsx</code>.');
+    case 'eurostat': return (id ? 'Data ekspor: ' : 'Export data: ') + a(EUROSTAT_DB, 'Eurostat, International trade in goods database (Comext)') +
+      `, dataset ${a(EUROSTAT_API, 'DS-045409 “EU trade since 1988 by HS2-4-6 and CN8”')}; ` +
+      (id ? `reporter EU27_2020, partner Indonesia (ID), arus impor, nilai dalam EUR, tahun ${YEARS.join(', ')}` : `reporter EU27_2020, partner Indonesia (ID), import flow, EUR values, years ${YEARS.join(', ')}`) +
+      (TR && TR.meta ? ' (' + esc(TR.meta.replace('Eurostat Comext DS-045409, ', '')) + ').' : '.');
+    case 'tariffID': return (id ? 'Jadwal tarif Indonesia: ' : 'Indonesian tariff schedule: ') + a(docRel('Appendix 2-A-2'), 'IEU CEPA, Chapter 2, Appendix 2-A-2 (Tariff Schedule of Indonesia)') +
+      (id ? '; diekstrak dari teks PDF ke <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code> (BTKI 2022, tarif dasar MFN 1 Januari 2023).' : '; extracted from the PDF text into <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code> (BTKI 2022, base rate = MFN on 1 January 2023).');
+    case 'eurostatID': return (id ? 'Data impor: ' : 'Import data: ') + a(EUROSTAT_DB, 'Eurostat, International trade in goods database (Comext)') + `, dataset ${a(EUROSTAT_API, 'DS-045409')}; ` +
+      (id ? 'ekspor EU27 ke Indonesia (data cermin, flow 2), nilai EUR, dijumlah per HS6 lalu dibagi rata ke pos BTKI dalam HS6 yang sama.' : 'EU27 exports to Indonesia (mirror data, flow 2), EUR values, summed per HS6 and split evenly across the BTKI lines in that HS6.');
+    case 'texts': return (id ? 'Teks perjanjian: ' : 'Agreement texts: ') + a(EC_TEXTS, 'European Commission, DG Trade: EU-Indonesia agreements, Text of the agreements') + (id ? ' (teks IEU CEPA dan Investment Protection Agreement).' : ' (IEU CEPA and Investment Protection Agreement texts).');
+    case 'calc': return id ? 'Angka turunan (jalur penurunan tarif per tahun, persentase bebas bea, estimasi bea masuk & penghematan, pemetaan CN8 ke PSR): <b>olahan dashboard</b> dari sumber di atas; metode dan batasannya ada di tab Catatan Metodologi.'
+      : 'Derived figures (yearly tariff paths, duty-free shares, duty and savings estimates, CN8-to-PSR mapping): <b>dashboard calculations</b> from the sources above; method and limitations in the Methodology tab.';
+  }
+}
+const SRC_BY_TAB = { ringkasan: ['tariff', 'modality', 'eurostat', 'calc'], cari: ['tariff', 'modality', 'psr', 'eurostat', 'calc'], simulasi: ['tariff', 'modality', 'eurostat', 'calc'],
+  unggulan: ['tariff', 'eurostat', 'psr', 'calc'], home: ['tariff', 'tariffID', 'psr', 'eurostat', 'eurostatID', 'texts', 'calc'], exec: ['tariff', 'tariffID', 'eurostat', 'eurostatID', 'calc'], ppt: ['calc'], roo: ['psr', 'eurostat', 'calc'], teks: ['texts'], catatan: ['tariff', 'modality', 'psr', 'eurostat', 'texts', 'calc'] };
+let curTab = 'ringkasan';
+const SHORT = {
+  tariff: () => DIR === 'id' ? 'IEU CEPA Appendix 2-A-2' : 'IEU CEPA Appendix 2-A-1', both: () => 'IEU CEPA Appendix 2-A-1 & 2-A-2', modality: () => LANG === 'id' ? 'IEU CEPA Annex 2-A (modalitas)' : 'IEU CEPA Annex 2-A (modalities)',
+  psr: () => 'IEU CEPA Annex 3-B', ch3: () => LANG === 'id' ? 'IEU CEPA Bab 3 & Annex 3-A' : 'IEU CEPA Chapter 3 & Annex 3-A',
+  eurostat: () => 'Eurostat Comext DS-045409 (' + (YEARS.length > 1 ? YEARS[0] + '–' + LY : LY) + ')', texts: () => LANG === 'id' ? 'Teks resmi IEU CEPA (PDF)' : 'Official IEU CEPA texts (PDF)',
+  calc: () => LANG === 'id' ? 'olahan dashboard' : 'dashboard calculations' };
+const BLOCK_SRC = { '#kpis': 'eurostat,tariff,calc', '#xKpis': 'eurostat,both,calc', '#xAccess': 'both,eurostat,calc', '#xTrend': 'eurostat', '#xKey': 'both,eurostat,calc', '#xCmp': 'both,modality,eurostat,calc', '#xTopEU': 'eurostat,both', '#xTopID': 'eurostat,both', '#impactTbl': 'tariff,modality,eurostat,calc', '#stagingChart': 'tariff,modality,eurostat', '#heat': 'tariff,eurostat,psr', '#topProd': 'eurostat,tariff,calc', '#topCh': 'eurostat,tariff,psr',
+  '#resTable': 'tariff,modality,eurostat,psr,calc', '#simKpis': 'tariff,modality,eurostat,calc', '#lineFree': 'tariff,modality,eurostat,calc', '#lineDuty': 'tariff,eurostat,calc', '#secTable': 'tariff,eurostat,psr,calc',
+  '#cards': 'tariff,eurostat,psr,calc', '#rooKpis': 'psr,tariff,eurostat,calc', '#psrTable': 'psr,eurostat', '#gloss': 'ch3', '#quotaTable': 'psr', '#docTable': 'texts', '#metodologi': 'tariff,modality,psr,eurostat,calc' };
+function renderSrcLines() {
+  Object.entries(BLOCK_SRC).forEach(([sel, keys]) => {
+    const el = $(sel); if (!el) return;
+    const txt = (LANG === 'id' ? 'Sumber: ' : 'Source: ') + keys.split(',').map(k => SHORT[k]()).join('; ');
+    const host = el.classList.contains('kpis') ? null : el.closest('.card');
+    let line = host ? host.querySelector(':scope > .srcline') : (el.nextElementSibling && el.nextElementSibling.classList.contains('srcline') ? el.nextElementSibling : null);
+    if (!line) { line = document.createElement('div'); line.className = 'srcline'; host ? host.appendChild(line) : el.after(line); }
+    line.textContent = txt;
+  });
+}
+function renderSources(name) {
+  if (name) curTab = name;
+  $('#footer').innerHTML = `<h5>${LANG === 'id' ? 'Sumber' : 'Sources'}</h5><ol>${(SRC_BY_TAB[curTab] || SRC_BY_TAB.home).map(k => (MODE === 'id' ? ({ tariff: 'tariffID', eurostat: 'eurostatID' }[k] || k) : k)).map(k => '<li>' + srcItem(k) + '</li>').join('')}</ol><div class="disc">${LANG === 'id' ? 'Dashboard ini alat bantu analisis, bukan teks hukum. Untuk keperluan resmi, rujuk teks perjanjian asli.' : 'This dashboard is an analysis aid, not the legal text. Refer to the original agreement text for official use.'}</div><div class="credit">${LANG === 'id' ? 'Produksi oleh' : 'Production by'} <b>Wahyu Panji Sugiantoro</b></div>`;
+}
+
+/* ================= init ================= */
+function renderAll() {
+  renderRingkasan(); renderCards(); runSearch();
+  if ($('#tab-simulasi').classList.contains('active')) renderSim();
+  if ($('#tab-exec') && $('#tab-exec').classList.contains('active')) renderExec();
+}
+setLang(LANG);
+(() => { const h = location.hash.slice(1).split('/'); if (h[0] === 'eu' || h[0] === 'id') openMode(h[0], h[1] && $('#tab-' + h[1]) ? h[1] : 'ringkasan'); else if (h[0] === 'exec' || h[0] === 'ppt') openMode(h[0]); else if (h[0] && $('#tab-' + h[0])) openMode('eu', h[0]); else openMode('home'); })();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderAll, 200); });
+</script>
+</body>
+</html>
