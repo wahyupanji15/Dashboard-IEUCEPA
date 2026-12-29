@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IEU CEPA Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23039'/%3E%3Cpath d='M0 7a7 7 0 0 1 7-7h9v16H0z' fill='%23e4002b'/%3E%3Cpath d='M0 16h16v16H7a7 7 0 0 1-7-7z' fill='%23fff'/%3E%3Ccircle cx='24' cy='16' r='4.500' fill='none' stroke='%23fc0' stroke-width='2' stroke-dasharray='1.800 1.730'/%3E%3C/svg%3E">
 <style>
 :root, :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0f14; --surface: #161a22; --surface-2: #1e232d; --surface-3: #262c38;
-  --ink: #eef1f5; --ink-2: #9aa3b2; --grid: #2a303b; --axis: #475063;
+  --page: #0a1020; --surface: #131a2b; --surface-2: #1b2336; --surface-3: #263048;
+  --ink: #eef2f8; --ink-2: #a0abc0; --grid: #263047; --axis: #46526e;
   --border: rgba(255,255,255,0.08);
   --accent: #338ced; --accent-ink: #84b9f3; --accent-wash: rgba(51,140,237,0.14);
   --s2: #e76624; --muted-bar: #5c6475;
-  --hero: linear-gradient(120deg, #0f2a4d 0%, #10213a 45%, #0d1a24 100%);
+  --hero: linear-gradient(110deg, #071633 0%, #0b2a66 60%, #123c8c 100%);
   --warn-bg: rgba(251,179,21,0.12); --warn-ink: #fbd27a;
   --good: #53c556;
   --shadow: 0 1px 0 rgba(255,255,255,0.03), 0 8px 24px rgba(0,0,0,0.25);
@@ -20,12 +21,12 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --page: #f4f6f9; --surface: #ffffff; --surface-2: #f1f3f6; --surface-3: #e8ebf0;
+  --page: #f2f5fa; --surface: #ffffff; --surface-2: #f1f3f6; --surface-3: #e8ebf0;
   --ink: #191919; --ink-2: #5f6673; --grid: #e7e7e7; --axis: #c2c2c2;
   --border: rgba(11,11,11,0.09);
   --accent: #257de0; --accent-ink: #1757ac; --accent-wash: #e8f1fc;
   --s2: #f47230; --muted-bar: #9c9c9c;
-  --hero: linear-gradient(120deg, #1757ac 0%, #2370cd 55%, #257de0 100%);
+  --hero: linear-gradient(110deg, #0a2558 0%, #0f3a8a 60%, #1a52b8 100%);
   --warn-bg: #fff6e0; --warn-ink: #7a5200;
   --good: #006c10;
   --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(20,30,50,0.06);
@@ -33,11 +34,11 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.45; }
-.hero { background: var(--hero); color: #fff; padding: 18px 28px 0; position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
-.hrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.logo { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
-h1 { font-size: 19px; margin: 0; font-weight: 680; letter-spacing: -0.01em; }
-.hsub { color: rgba(255,255,255,.78); font-size: 12.5px; }
+.hero { background: var(--hero); color: #fff; padding: 12px 28px 0; position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 24px rgba(5,15,40,.28); }
+.hrow { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; padding-bottom: 12px; }
+.logo { position: relative; width: 54px; height: 38px; flex: none; } .logo .flag { position: absolute; width: 38px; box-shadow: 0 0 0 1.5px #fff, 0 3px 8px rgba(0,0,0,.35); } .logo .flag:first-child { left: 1px; top: 1px; } .logo .flag:last-child { right: 1px; bottom: 1px; }
+h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.hsub { color: rgba(255,255,255,.8); font-size: 12px; }
 .spacer { flex: 1; }
 .seg { display: inline-flex; background: rgba(255,255,255,.12); border-radius: 9px; padding: 3px; gap: 2px; }
 .seg button { border: none; background: none; color: rgba(255,255,255,.85); font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
@@ -45,28 +46,29 @@ h1 { font-size: 19px; margin: 0; font-weight: 680; letter-spacing: -0.01em; }
 .seg.inner { background: var(--surface-2); }
 .seg.inner button { color: var(--ink-2); }
 .seg.inner button.on { background: var(--accent); color: #fff; }
-nav { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; }
-nav button { background: none; border: none; padding: 9px 14px 11px; font: inherit; color: rgba(255,255,255,.75); cursor: pointer; white-space: nowrap; border-radius: 9px 9px 0 0; }
+nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+nav button { background: none; border: none; padding: 9px 12px 10px; font: inherit; font-size: 13.5px; color: rgba(255,255,255,.8); cursor: pointer; white-space: nowrap; border-radius: 10px 10px 0 0; }
 nav button[aria-selected="true"] { color: var(--ink); background: var(--page); font-weight: 620; }
 nav button:hover:not([aria-selected="true"]) { color: #fff; background: rgba(255,255,255,.08); }
-main { max-width: 1320px; margin: 0 auto; padding: 22px 28px 40px; }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 28px 40px; }
 section.tab { display: none; } section.tab.active { display: block; animation: fade .2s ease; }
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
-.card h2 { font-size: 15.5px; margin: 0 0 4px; font-weight: 640; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.card h2 { font-size: 16.5px; margin: 0 0 4px; font-weight: 680; letter-spacing: -0.01em; }
 .card .desc { color: var(--ink-2); font-size: 12.5px; margin: 0 0 14px; }
 .chead { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .chead > div:first-child { flex: 1; min-width: 240px; }
 .grid { display: grid; gap: 18px; }
 .g2 { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
-.kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; position: relative; box-shadow: var(--shadow); }
+.kpi::before { content: ""; display: block; width: 26px; height: 5px; border-radius: 3px; background: var(--accent); margin-bottom: 11px; }
+.kpi .fpair { position: absolute; top: 14px; right: 16px; }
 .kpi.alt::before { background: var(--s2); }
 .kpi.mute::before { background: var(--muted-bar); }
-.kpi .v { font-size: 27px; font-weight: 680; letter-spacing: -0.02em; }
-.kpi .l { color: var(--ink); font-size: 12.5px; margin-top: 2px; }
-.kpi .n { color: var(--ink-2); font-size: 11.5px; margin-top: 4px; }
+.kpi .v { font-size: 28px; font-weight: 720; letter-spacing: -0.025em; line-height: 1.15; }
+.kpi .l { color: var(--ink); font-size: 13px; margin-top: 4px; }
+.kpi .n { color: var(--ink-2); font-size: 12px; margin-top: 4px; }
 .stack { display: flex; gap: 2px; border-radius: 5px; overflow: hidden; margin: 6px 0 12px; }
 .stack div { min-width: 3px; }
 .hatch { background-color: var(--surface-3); background-image: repeating-linear-gradient(45deg, var(--ink-2) 0 1.5px, transparent 1.5px 6px); }
@@ -122,9 +124,11 @@ svg .axis { stroke: var(--axis); stroke-width: 1; }
 .rule { background: var(--surface-2); border-radius: 10px; padding: 11px 13px; margin-bottom: 8px; border-left: 3px solid var(--accent); }
 .rule .hs { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-2); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-.ccard { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; cursor: pointer; transition: border-color .12s, transform .12s; }
-.ccard:hover { border-color: var(--accent); transform: translateY(-2px); }
-.ccard h3 { margin: 0; font-size: 14.5px; }
+.ccard { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; cursor: pointer; transition: border-color .12s, transform .12s, box-shadow .12s; }
+.ccard:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.cchead { display: flex; gap: 12px; align-items: flex-start; }
+.ptile { width: 44px; height: 44px; border-radius: 12px; color: #fff; display: grid; place-items: center; flex: none; } .ptile .lic { width: 27px; height: 27px; }
+.ccard h3 { margin: 0; font-size: 15px; line-height: 1.3; }
 .ccard .codes { font-size: 11px; color: var(--ink-2); font-family: ui-monospace, Consolas, monospace; margin: 3px 0 10px; }
 .ccard .big { font-size: 22px; font-weight: 680; letter-spacing: -0.02em; }
 .bar { height: 7px; background: var(--surface-3); border-radius: 4px; overflow: hidden; margin: 5px 0 9px; }
@@ -151,40 +155,64 @@ footer { color: var(--ink-2); font-size: 12px; margin-top: 8px; padding: 16px 20
 .srcline { font-size: 11px; color: var(--ink-2); margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--grid); }
 .kpis + .srcline { border-top: none; margin: -10px 0 18px; padding-top: 0; }
 [hidden] { display: none !important; }
-#modes { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
-#modes button { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.07); color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 15px; border-radius: 999px; cursor: pointer; }
+#modes { gap: 6px; flex-wrap: wrap; overflow: visible; }
+#modes button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
 #modes button:hover { background: rgba(255,255,255,.16); }
-#modes button.on { background: #fff; color: #10213a; border-color: #fff; }
-#tabs { margin-top: 10px; }
+#modes button.on { background: #fff; color: #0b2a66; border-color: #fff; }
+#modes .lic { width: 16px; height: 16px; flex: none; }
+#tabs { margin-top: 0; }
 #homeLink { cursor: pointer; }
-.homehero { padding: 14px 4px 18px; } .homehero h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.02em; } .homehero p { color: var(--ink-2); margin: 0; }
-.homegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.hcard { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 22px 18px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; min-height: 210px; }
+.flag { display: block; width: 27px; aspect-ratio: 3 / 2; border-radius: 2.5px; box-shadow: 0 0 0 1px rgba(10,20,50,.22); flex: none; }
+.fpair { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); vertical-align: middle; } .fpair .flag { width: 24px; } .fpair .farrow { width: 18px; height: 9px; flex: none; }
+h2 .fpair, h3 .fpair, th .fpair { margin-right: 9px; } h2 .fpair .flag, h3 .fpair .flag, th .fpair .flag { width: 21px; }
+.homehero { position: relative; overflow: hidden; border-radius: 22px; background: linear-gradient(115deg, #071633 0%, #0b2f73 55%, #1a52b8 100%); color: #fff; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; min-height: 330px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.hhtext { padding: 30px 0 58px 34px; align-self: center; position: relative; z-index: 1; }
+.homehero h2 { font-size: 38px; line-height: 1.12; margin: 14px 0 10px; letter-spacing: -0.03em; font-weight: 740; text-wrap: balance; }
+.homehero p { color: rgba(255,255,255,.86); margin: 0; font-size: 14.5px; max-width: 44ch; }
+.homehero .fpair { color: #fff; gap: 10px; } .homehero .hhtext .flag { width: 48px; border-radius: 4px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); } .homehero .fpair .farrow { width: 26px; height: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; } .chips > * { font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 5px 12px; text-decoration: none; } .chips a:hover { background: rgba(255,255,255,.24); }
+.scene { display: block; width: 100%; height: auto; overflow: visible; } #hhArt { align-self: end; }
+.bob { animation: bob 6s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(3px); } }
+.homegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.hcard { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 0; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .14s, border-color .14s; }
 .hcard:hover { transform: translateY(-3px); border-color: var(--accent); }
-.hcard .hic { width: 42px; height: 42px; border-radius: 12px; background: var(--accent-wash); color: var(--accent-ink); display: grid; place-items: center; font-size: 20px; }
-.hcard .ht { font-size: 18px; font-weight: 680; } .hcard .hd { color: var(--ink-2); font-size: 13px; flex: 1; } .hcard .hs { font-size: 12.5px; font-weight: 600; color: var(--accent-ink); } .hcard .ho { font-size: 12.5px; color: var(--ink-2); }
-.dirban { border-radius: 10px; padding: 9px 14px; margin-bottom: 16px; font-size: 13px; font-weight: 560; border-left: 4px solid var(--accent); background: var(--accent-wash); color: var(--ink); }
-.dirban.id { border-left-color: var(--s2); background: rgba(231,102,36,0.12); }
+.hcard .cover { display: block; width: 100%; height: 118px; background: linear-gradient(120deg, #0b2f73, #2263cf); } .hcard[data-m="id"] .cover { background: linear-gradient(120deg, #7d1022, #c9293d); } .hcard[data-m="exec"] .cover { background: linear-gradient(120deg, #101f42, #2b4a86); } .hcard[data-m="ppt"] .cover { background: linear-gradient(120deg, #0b5563, #15899a); }
+.hcard .hb { padding: 16px 18px 17px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.hcard .ht { font-size: 17.5px; font-weight: 700; letter-spacing: -0.01em; } .hcard .hd { color: var(--ink-2); font-size: 13px; flex: 1; } .hcard .hs { font-size: 13px; font-weight: 640; } .hcard .ho { font-size: 13px; font-weight: 640; color: var(--accent-ink); }
+.dirban { position: relative; overflow: hidden; border-radius: 16px; margin-bottom: 18px; min-height: 92px; padding: 16px 22px; display: flex; align-items: center; gap: 18px; color: #fff; background: linear-gradient(110deg, #0b2a66, #1a56c4); box-shadow: var(--shadow); }
+.dirban .fpair { color: #fff; gap: 8px; } .dirban .flag { width: 42px; border-radius: 3.5px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); } .dirban .farrow { width: 24px; height: 12px; }
+.dirban b { display: block; font-size: 20px; font-weight: 720; letter-spacing: -0.02em; line-height: 1.25; } .dirban .dt { position: relative; z-index: 1; font-size: 13px; color: rgba(255,255,255,.9); max-width: 620px; }
+.dirban .strip { position: absolute; right: 18px; bottom: 0; height: 88px; width: 270px; }
+.dirban.id { background: linear-gradient(110deg, #7d1022, #c02338); } .dirban.exec { background: linear-gradient(110deg, #101f42, #2b4a86); } .dirban.ppt { background: linear-gradient(110deg, #0a4552, #107384); }
+#xKpis { grid-template-columns: repeat(12, 1fr); } #xKpis .kpi { grid-column: span 3; } #xKpis .kpi:nth-child(-n+3) { grid-column: span 4; }
+footer .credit a { font-weight: 640; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .hero :focus-visible, .homehero :focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) { .bob, section.tab.active { animation: none; } }
+@media (max-width: 1460px) { #builtinfo { display: none; } } @media (max-width: 1100px) { .hrow { gap: 10px 12px; } #modes button { padding: 7px 11px; font-size: 12.5px; } #modes .lic { display: none; } .hero .hsub { display: none; } h1 { font-size: 16.5px; } .hrow .spacer { flex: 1 1 0; margin: 0 -12px; } .seg button { padding: 5px 8px; } nav button { padding: 9px 8px 10px; font-size: 13px; } }
+@media (min-width: 981px) { .kpis:not(#xKpis):has(> .kpi:nth-child(7):last-child) { grid-template-columns: repeat(12, 1fr); } .kpis:not(#xKpis):has(> .kpi:nth-child(7):last-child) > .kpi { grid-column: span 3; } .kpis:not(#xKpis):has(> .kpi:nth-child(7):last-child) > .kpi:nth-child(n+5) { grid-column: span 4; } }
+@media (min-width: 761px) { .dirban .dt { max-width: min(620px, calc(100% - 440px)); } }
+.grid > *, .homegrid > *, .two > * { min-width: 0; } select, input { max-width: 100%; }
+@media (max-width: 980px) { #xKpis .kpi, #xKpis .kpi:nth-child(-n+3) { grid-column: span 6; } .homehero h2 { font-size: 31px; } .hhtext { padding-left: 26px; } }
 ul.keypts { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 13.5px; } ul.keypts li { margin-bottom: 6px; }
 footer h5 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 footer ol { margin: 0; padding-left: 18px; line-height: 1.6; }
 footer .credit { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); text-align: center; color: var(--ink); }
 footer .disc { margin-top: 10px; font-style: italic; }
-@media (max-width: 760px) { #tab-proyeksi .yearbox { flex-wrap: wrap; max-width: 100%; } .two { grid-template-columns: 1fr; } input[type="search"] { min-width: 0; width: 100%; } main { padding: 14px; } .hero { padding: 12px 14px 0; position: static; } .g2 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .homehero { grid-template-columns: 1fr; } .hhtext { padding: 24px 20px 6px; } .homehero h2 { font-size: 28px; } .dirban { padding: 14px 16px; gap: 12px; flex-wrap: wrap; } .dirban .strip { top: 12px; bottom: auto; right: 14px; height: 40px; width: 150px; } #modes .lic { display: block; } .dirban .dt { flex-basis: 100%; } .dirban .flag { width: 34px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kpi { padding: 13px 14px; } .kpi .v { font-size: 22px; } .kpi .fpair { display: none; } .card { padding: 16px; } #modes button { padding: 6px 11px; } .hrow .spacer { display: none; } .yearbox { flex-wrap: wrap; max-width: 100%; } .two { grid-template-columns: 1fr; } input[type="search"] { min-width: 0; width: 100%; } main { padding: 14px; } .hero { padding: 12px 14px 0; position: static; } .g2 { grid-template-columns: 1fr; } }
 @media print { .hero nav, .controls, .drawer { display: none; } .hero { position: static; } section.tab { display: block; page-break-after: always; } }
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="hrow">
-    <div class="logo">ID·EU</div>
+    <div class="logo" id="logo"></div>
     <div id="homeLink"><h1 data-i="title"></h1><div class="hsub" data-i="x_sub"></div></div>
+    <nav id="modes"><button data-m="exec"><span data-i="m_exec"></span></button><button data-m="eu"><span data-i="m_eu"></span></button><button data-m="id"><span data-i="m_id"></span></button><button data-m="ppt"><span data-i="m_ppt"></span></button></nav>
     <span class="spacer"></span>
     <span class="hsub" id="builtinfo"></span>
     <div class="seg" id="langSeg"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
     <div class="seg" id="themeSeg"><button data-theme="dark" data-i="dark"></button><button data-theme="light" data-i="light"></button></div>
   </div>
-  <nav id="modes"><button data-m="exec" data-i="m_exec"></button><button data-m="eu" data-i="m_eu"></button><button data-m="id" data-i="m_id"></button><button data-m="ppt" data-i="m_ppt"></button></nav>
   <nav role="tablist" id="tabs" hidden>
     <button role="tab" data-tab="ringkasan" aria-selected="true" data-i="tab1"></button>
     <button role="tab" data-tab="cari" data-i="tab2"></button>
@@ -200,13 +228,13 @@ footer .disc { margin-top: 10px; font-style: italic; }
 
 <main>
 <div id="dirBanner"></div>
-<section class="tab active" id="tab-home"><div class="homehero"><h2 data-i="h_title"></h2><p data-i="h_desc"></p></div><div class="homegrid" id="homeCards"></div></section>
+<section class="tab active" id="tab-home"><div class="homehero"><div class="hhtext"><span id="hhFlags"></span><h2 data-i="h_title"></h2><p data-i="h_desc"></p><div class="chips"><span data-i="h_c1"></span><span data-i="h_c2"></span><a id="hhOj" target="_blank" rel="noopener">OJ L, 2026/2586 ↗</a></div></div><div id="hhArt"></div></div><div class="homegrid" id="homeCards"></div></section>
 <section class="tab" id="tab-exec">
   <div class="kpis" id="xKpis"></div>
   <div class="card"><h2 data-i="x_accTitle"></h2><p class="desc" data-i="x_accDesc"></p><div class="grid g2" id="xAccess"></div></div>
   <div class="grid g2"><div class="card"><h2 data-i="x_trendTitle"></h2><p class="desc" data-i="x_trendDesc"></p><div id="xTrend"></div></div><div class="card"><h2 data-i="x_keyTitle"></h2><ul class="keypts" id="xKey"></ul></div></div>
   <div class="card"><h2 data-i="x_cmpTitle"></h2><p class="desc" data-i="x_cmpDesc"></p><div class="tablewrap" style="max-height:none"><table id="xCmp"></table></div></div>
-  <div class="grid g2"><div class="card"><h2 data-i="x_topEU"></h2><div class="tablewrap" style="max-height:none"><table id="xTopEU"></table></div></div><div class="card"><h2 data-i="x_topID"></h2><div class="tablewrap" style="max-height:none"><table id="xTopID"></table></div></div></div>
+  <div class="grid g2"><div class="card"><h2><span class="fp" data-p="eu"></span><span data-i="x_topEU"></span></h2><div class="tablewrap" style="max-height:none"><table id="xTopEU"></table></div></div><div class="card"><h2><span class="fp" data-p="id"></span><span data-i="x_topID"></span></h2><div class="tablewrap" style="max-height:none"><table id="xTopID"></table></div></div></div>
 </section>
 <section class="tab" id="tab-ppt"><div class="grid g2"><div class="card"><h2 data-i="p_title"></h2><p class="desc" data-i="p_desc"></p>
   <div class="controls" style="flex-direction:column;align-items:stretch;gap:12px"><label class="small muted"><span data-i="p_topic"></span><br><select id="pTopic" style="width:100%"></select></label>
@@ -349,6 +377,7 @@ footer .disc { margin-top: 10px; font-style: italic; }
 <div id="tip"></div>
 
 <script>/*__PPTXGEN__*/</script>
+<script>/*__ART__*/</script>
 <script>
 const D = /*__DATA__*/null;
 
@@ -454,6 +483,7 @@ const I18N = {
 let LANG = localStorage.getItem('ieucepa-lang') || 'id';
 const I18N_X = {
  id: { m_exec: 'Ringkasan Eksekutif', m_eu: 'Akses ke EU', m_id: 'Akses ke ID', m_ppt: 'Generate PPT', x_sub: 'Tarif, Rules of Origin, dan perdagangan Indonesia–EU',
+  h_c1: 'Ditandatangani 21 November 2026', h_c2: 'Berlaku sementara mulai 1 Januari 2027',
   h_title: 'Membedah IEU CEPA', h_desc: 'Pilih salah satu menu untuk mulai. Semua data tersimpan di file ini dan bisa dibuka tanpa internet.',
   h_exec: 'Gambaran dua arah: perdagangan, akses pasar, dan dampak tarif dalam satu layar.', h_eu: 'Tarif EU untuk barang asal Indonesia, ekspor Indonesia ke EU, dan Rules of Origin.',
   h_id: 'Tarif Indonesia untuk barang asal EU dan impor Indonesia dari EU.', h_ppt: 'Buat presentasi PowerPoint sesuai topik langsung dari dashboard.',
@@ -476,6 +506,7 @@ const I18N_X = {
   p_title: 'Generate PPT', p_desc: 'Membuat file PowerPoint (.pptx) berisi grafik dan tabel sesuai topik yang dipilih, langsung dari browser.', p_soon: 'Fitur ini sedang disiapkan.',
   x_alloc: 'Nilai di atas = nilai HS6 {h} ({v} pada {y}) dibagi rata ke {n} pos BTKI dalam HS6 yang sama, karena data Eurostat memakai kode CN8 EU.', dStar: 'Tanda (*): paragraf 8 dan 9 Annex 2-A (ketentuan lisensi impor) tidak berlaku untuk pos ini.' },
  en: { m_exec: 'Executive Summary', m_eu: 'Access to the EU', m_id: 'Access to Indonesia', m_ppt: 'Generate PPT', x_sub: 'Tariffs, Rules of Origin and Indonesia–EU trade',
+  h_c1: 'Signed 21 November 2026', h_c2: 'Provisionally applied from 1 January 2027',
   h_title: 'Dissecting the IEU CEPA', h_desc: 'Pick a menu to start. All data is stored in this file and works offline.',
   h_exec: 'Two-way overview: trade, market access and tariff impact on one screen.', h_eu: 'EU tariffs on Indonesian-origin goods, Indonesian exports to the EU, and Rules of Origin.',
   h_id: 'Indonesian tariffs on EU-origin goods and Indonesian imports from the EU.', h_ppt: 'Build a PowerPoint deck on a chosen topic straight from the dashboard.',
@@ -678,6 +709,7 @@ function hideTip() { tip.style.display = 'none'; }
 function openTab(name) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (name === 'ringkasan') renderRingkasan();
   if (name === 'simulasi') renderSim();
   if (name === 'proyeksi') renderProj();
   if (name === 'nontarif') renderNtb();
@@ -706,7 +738,9 @@ function openMode(m, tab) {
   renderDirBanner();
   openTab(isDir ? (tab || curSub) : m);
 }
-document.querySelectorAll('#modes button').forEach(b => b.onclick = () => openMode(b.dataset.m));
+document.querySelectorAll('#modes button').forEach(b => { b.insertAdjacentHTML('afterbegin', ART.icon(b.dataset.m)); b.onclick = () => openMode(b.dataset.m); });
+$('#logo').innerHTML = ART.flag('id') + ART.flag('eu'); $('#hhFlags').innerHTML = ART.pair('both'); $('#hhArt').innerHTML = ART.scene();
+document.querySelectorAll('.fp').forEach(e => e.innerHTML = ART.pair(e.dataset.p));
 $('#homeLink').onclick = () => openMode('home');
 
 function setTheme(th) { document.documentElement.dataset.theme = th; localStorage.setItem('ieucepa-theme', th); document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.theme === th)); }
@@ -765,7 +799,7 @@ function lineChart(el, series, { yMax, yMin = 0, yFmt, sel, tipF, ref }) {
   hit.onmousemove = e => { const r = hit.getBoundingClientRect(); const k = Math.max(0, Math.min(MAXY, Math.round((e.clientX - r.left) / r.width * MAXY))); xh.setAttribute('x1', x(k)); xh.setAttribute('x2', x(k)); xh.style.display = ''; showTip(e, tipF(k)); };
   hit.onmouseleave = () => { xh.style.display = 'none'; hideTip(); };
 }
-const kpiHtml = arr => arr.map(([v, l, n, cls]) => `<div class="kpi ${cls || ''}"><div class="v">${v}</div><div class="l">${l}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`).join('');
+const kpiHtml = arr => arr.map(([v, l, n, cls, dir]) => `<div class="kpi ${cls || ''}">${dir ? ART.pair(dir) : ''}<div class="v">${v}</div><div class="l">${l}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`).join('');
 
 /* ================= RINGKASAN ================= */
 const GLBL = { A: 'A · T+0', B3: 'B3 · T+3', B5: 'B5 · T+5', B7: 'B7 · T+7', C: 'C · T+10', D: 'D · T+15', TRQ: 'TRQ', X: 'X', MOP: 'MOP 50' };
@@ -1258,7 +1292,7 @@ function renderCards() {
     const topTag = Object.entries(tags).sort((a, b) => b[1] - a[1])[0];
     return { i, p, ls, v, vf, avg, nums, maxY, nt: ls.filter(l => l.trq).length, nx: ls.filter(l => l.stg === 'X').length, topTag, save: sum(ls, l => dutyMfn(l) - dutyAt(l, 0)) };
   }).filter(c => c.ls.length).sort((a, b) => b.v - a.v);
-  $('#cards').innerHTML = cs.map(c => `<div class="ccard" data-i="${c.i}" tabindex="0"><h3>${esc(c.p[LANG])}</h3><div class="codes">HS ${c.p.codes.join(', ')}</div>
+  $('#cards').innerHTML = cs.map(c => `<div class="ccard" data-i="${c.i}" tabindex="0"><div class="cchead">${ART.tile(c.p.en)}<div><h3>${esc(c.p[LANG])}</h3><div class="codes">HS ${c.p.codes.join(', ')}</div></div></div>
       <div class="small muted">${t('cExp', { y: LY })}</div><div style="display:flex;align-items:baseline;gap:8px"><span class="big">${eur(c.v)}</span><span class="small muted">${pc(c.v, TOT_LY)} ${t('cShare')}</span></div>
       <div class="small muted" style="margin-top:8px">${t('cFree0')}: <b style="color:var(--ink)">${c.v ? pc(c.vf, c.v) : '–'}</b></div>
       <div class="bar"><span style="width:${c.v ? 100 * c.vf / c.v : 0}%"></span></div>
@@ -1411,12 +1445,12 @@ function renderExec() {
   const se = dirStats(E), si = dirStats(I), y = E.LY, bal = E.TOT_LY - I.TOT_LY;
   const dl = (a, b) => b ? `<span class="${a >= b ? 'delta-up' : ''}">${a >= b ? '▲' : '▼'} ${nf(Math.abs((a / b - 1) * 100), 1)}%</span> ${t('vsPrev', { p: E.YEARS[E.YEARS.length - 2] })}` : '';
   $('#xKpis').innerHTML = kpiHtml([
-    [eur(E.TOT_LY), t('x_k1', { y }), dl(E.TOT_LY, E.TOT_PY)], [eur(I.TOT_LY), t('x_k2', { y }), dl(I.TOT_LY, I.TOT_PY), 'alt'],
-    [eur(Math.abs(bal)), t('x_k3', { y }), t(bal >= 0 ? 'x_k3s' : 'x_k3d'), 'mute'],
-    [pc(se.v[0] + se.v[1], E.VTOT), t('x_k4'), t('x_kNew', { p: pc(se.v[1], E.VTOT) })], [pc(si.v[0] + si.v[1], I.VTOT), t('x_k5'), t('x_kNew', { p: pc(si.v[1], I.VTOT) }), 'alt'],
-    [eur(se.s0), t('x_k6'), t('x_k6n', { v: eur(se.sF) })], [eur(si.s0), t('x_k7'), t('x_k7n', { v: eur(si.sF) }), 'alt'],
+    [eur(E.TOT_LY), t('x_k1', { y }), dl(E.TOT_LY, E.TOT_PY), '', 'eu'], [eur(I.TOT_LY), t('x_k2', { y }), dl(I.TOT_LY, I.TOT_PY), 'alt', 'id'],
+    [eur(Math.abs(bal)), t('x_k3', { y }), t(bal >= 0 ? 'x_k3s' : 'x_k3d'), 'mute', 'both'],
+    [pc(se.v[0] + se.v[1], E.VTOT), t('x_k4'), t('x_kNew', { p: pc(se.v[1], E.VTOT) }), '', 'eu'], [pc(si.v[0] + si.v[1], I.VTOT), t('x_k5'), t('x_kNew', { p: pc(si.v[1], I.VTOT) }), 'alt', 'id'],
+    [eur(se.s0), t('x_k6'), t('x_k6n', { v: eur(se.sF) }), '', 'eu'], [eur(si.s0), t('x_k7'), t('x_k7n', { v: eur(si.sF) }), 'alt', 'id'],
   ]);
-  const acc = (st, key, dir) => `<div><h3 style="font-size:14px;margin:0 0 4px">${t(key)}</h3>${stackHtml(st.v, 28)}<div class="implg">${IMP.map((c, i) => `<div class="it"><i ${swatch(c)}></i><div><b>${pc(st.v[i], st.m.VTOT)}</b>${t('imp_' + c.k)}<div class="muted small">${eur(st.v[i])}</div></div></div>`).join('')}</div><button class="btn" style="margin-top:12px" data-go="${dir}">${t('open')}</button></div>`;
+  const acc = (st, key, dir) => `<div><h3 style="font-size:14px;margin:0 0 6px">${ART.pair(dir)}${t(key)}</h3>${stackHtml(st.v, 28)}<div class="implg">${IMP.map((c, i) => `<div class="it"><i ${swatch(c)}></i><div><b>${pc(st.v[i], st.m.VTOT)}</b>${t('imp_' + c.k)}<div class="muted small">${eur(st.v[i])}</div></div></div>`).join('')}</div><button class="btn" style="margin-top:12px" data-go="${dir}">${t('open')}</button></div>`;
   const curDir = DIR; useDir('eu'); const aE = acc(se, 'x_eu', 'eu'); useDir('id'); const aI = acc(si, 'x_id', 'id'); useDir(curDir);
   $('#xAccess').innerHTML = aE + aI;
   $('#xAccess').querySelectorAll('[data-go]').forEach(b => b.onclick = () => openMode(b.dataset.go, 'ringkasan'));
@@ -1429,7 +1463,7 @@ function renderExec() {
     t('x_kp5', { h: se.bySave[0].k, d: ch(se.bySave[0].k), v: eur(se.bySave[0].sF) }), t('x_kp6', { h: si.bySave[0].k, d: ch(si.bySave[0].k), v: eur(si.bySave[0].sF) }), '<span class="muted">' + t('x_kp7') + '</span>'];
   $('#xKey').innerHTML = kp.map(s => `<li>${s}</li>`).join('');
   const row = (k, a, b) => `<tr><td>${t(k)}</td><td class="num">${a}</td><td class="num">${b}</td></tr>`;
-  $('#xCmp').innerHTML = `<thead><tr><th>${t('x_metric')}</th><th class="num">${t('x_colEU')}</th><th class="num">${t('x_colID')}</th></tr></thead><tbody>` +
+  $('#xCmp').innerHTML = `<thead><tr><th>${t('x_metric')}</th><th class="num">${ART.pair('eu')}${t('x_colEU')}</th><th class="num">${ART.pair('id')}${t('x_colID')}</th></tr></thead><tbody>` +
     row('x_r1', nf(se.n, 0) + ' <span class="muted small">CN 2023</span>', nf(si.n, 0) + ' <span class="muted small">BTKI 2022</span>') + row('x_r2', nf(se.avg) + '%', nf(si.avg) + '%') +
     row('x_r3', pc(se.n0, se.n), pc(si.n0, si.n)) + row('x_r4', '<b>' + pc(se.v[0] + se.v[1], E.VTOT) + '</b>', '<b>' + pc(si.v[0] + si.v[1], I.VTOT) + '</b>') +
     row('x_r5', pc(se.v[0], E.VTOT), pc(si.v[0], I.VTOT)) + row('x_r6', pc(se.v[1], E.VTOT), pc(si.v[1], I.VTOT)) + row('x_r7', pc(se.v[2], E.VTOT), pc(si.v[2], I.VTOT)) +
@@ -1441,12 +1475,17 @@ function renderExec() {
 }
 function renderHome() {
   const E = MODELS.eu, I = MODELS.id, se = E && dirStats(E), si = I && dirStats(I);
-  const cards = [['exec', '◆', t('h_exec'), E && I ? t('h_sX', { y: E.LY, v: eur(E.TOT_LY + I.TOT_LY) }) : ''], ['eu', '↗', t('h_eu'), se ? t('h_sEU', { p: pc(se.v[0] + se.v[1], E.VTOT) }) : ''],
-    ['id', '↙', t('h_id'), si ? t('h_sID', { p: pc(si.v[0] + si.v[1], I.VTOT) }) : ''], ['ppt', '▤', t('h_ppt'), t('h_sP')]];
-  $('#homeCards').innerHTML = cards.map(([m, ic, d, st]) => `<button class="hcard" data-m="${m}"><span class="hic">${ic}</span><span class="ht">${t('m_' + m)}</span><span class="hd">${d}</span><span class="hs">${st}</span><span class="ho">${t('open')}</span></button>`).join('');
+  const cards = [['exec', t('h_exec'), E && I ? t('h_sX', { y: E.LY, v: eur(E.TOT_LY + I.TOT_LY) }) : ''], ['eu', t('h_eu'), se ? t('h_sEU', { p: pc(se.v[0] + se.v[1], E.VTOT) }) : ''],
+    ['id', t('h_id'), si ? t('h_sID', { p: pc(si.v[0] + si.v[1], I.VTOT) }) : ''], ['ppt', t('h_ppt'), t('h_sP')]];
+  $('#homeCards').innerHTML = cards.map(([m, d, st]) => `<button class="hcard" data-m="${m}">${ART.cover(m)}<span class="hb"><span class="ht">${t('m_' + m)}</span><span class="hd">${d}</span><span class="hs">${st}</span><span class="ho">${t('open')}</span></span></button>`).join('');
+  $('#hhOj').href = OJ_ELI;
   $('#homeCards').querySelectorAll('.hcard').forEach(b => b.onclick = () => openMode(b.dataset.m));
 }
-function renderDirBanner() { $('#dirBanner').innerHTML = MODE === 'eu' || MODE === 'id' ? `<div class="dirban ${MODE}">${t(MODE === 'eu' ? 'dirEU' : 'dirID')}</div>` : ''; }
+function renderDirBanner() {
+  if (MODE === 'home') { $('#dirBanner').innerHTML = ''; return; }
+  const raw = MODE === 'eu' ? t('dirEU') : MODE === 'id' ? t('dirID') : t('h_' + MODE), k = MODE === 'eu' || MODE === 'id' ? raw.indexOf(': ') + 2 : 0, d = raw.slice(k);
+  $('#dirBanner').innerHTML = `<div class="dirban ${MODE}">${ART.pair(MODE === 'eu' || MODE === 'id' ? MODE : 'both')}<div class="dt"><b>${t('m_' + MODE)}</b>${d[0].toUpperCase() + d.slice(1)}</div>${ART.strip(MODE)}</div>`;
+}
 /* ================= GENERATE PPT ================= */
 const PC = { navy: '10213A', blue: '257DE0', orange: 'F47230', grey: 'B0B6C0', slate: '4A5263', ink: '191919', ink2: '5F6673', wash: 'F1F4F8', head: '1757AC', line: 'D0D5DD' };
 const FONT = 'Segoe UI';
@@ -1696,7 +1735,7 @@ function renderSrcLines() {
 }
 function renderSources(name) {
   if (name) curTab = name;
-  $('#footer').innerHTML = `<h5>${LANG === 'id' ? 'Sumber' : 'Sources'}</h5><ol>${(SRC_BY_TAB[curTab] || SRC_BY_TAB.home).map(k => (MODE === 'id' ? ({ tariff: 'tariffID', eurostat: 'eurostatID' }[k] || k) : k)).map(k => '<li>' + srcItem(k) + '</li>').join('')}</ol><div class="disc">${LANG === 'id' ? 'Dashboard ini alat bantu analisis, bukan teks hukum. Untuk keperluan resmi, rujuk teks perjanjian asli.' : 'This dashboard is an analysis aid, not the legal text. Refer to the original agreement text for official use.'}</div><div class="credit">${LANG === 'id' ? 'Produksi oleh' : 'Production by'} <b>Wahyu Panji Sugiantoro</b></div>`;
+  $('#footer').innerHTML = `<h5>${LANG === 'id' ? 'Sumber' : 'Sources'}</h5><ol>${(SRC_BY_TAB[curTab] || SRC_BY_TAB.home).map(k => (MODE === 'id' ? ({ tariff: 'tariffID', eurostat: 'eurostatID' }[k] || k) : k)).map(k => '<li>' + srcItem(k) + '</li>').join('')}</ol><div class="disc">${LANG === 'id' ? 'Dashboard ini alat bantu analisis, bukan teks hukum. Untuk keperluan resmi, rujuk teks perjanjian asli. Bendera dipakai sebagai penanda arah perdagangan; ini bukan situs resmi Pemerintah Indonesia atau EU.' : 'This dashboard is an analysis aid, not the legal text. Refer to the original agreement text for official use. Flags only mark the direction of trade; this is not an official website of the Government of Indonesia or the EU.'}</div><div class="credit">${LANG === 'id' ? 'Produksi oleh' : 'Production by'} <b><a href="https://wahyupanji.vercel.app/" target="_blank" rel="noopener">Wahyu Panji Sugiantoro</a></b></div>`;
 }
 
 /* ================= init ================= */

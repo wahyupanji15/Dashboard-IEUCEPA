@@ -160,7 +160,7 @@ const tpl = fs.readFileSync(tplFile, 'utf8');
 const PPTX_LIB = path.join(__dirname, 'vendor', 'pptxgen.bundle.js');
 const lib = fs.existsSync(PPTX_LIB) ? fs.readFileSync(PPTX_LIB, 'utf8').replace(/<\/script/gi, '<\\/script') : '';
 if (!lib) console.log('(PptxGenJS tidak ada di _build/vendor: menu Generate PPT tidak aktif)');
-fs.writeFileSync(outFile, tpl.replace('/*__PPTXGEN__*/', () => lib).replace('/*__DATA__*/null', () => json));
+fs.writeFileSync(outFile, tpl.replace('/*__PPTXGEN__*/', () => lib).replace('/*__ART__*/', () => fs.readFileSync(path.join(__dirname, 'art.js'), 'utf8')).replace('/*__DATA__*/null', () => json));
 
 console.log('lines', lines.length, 'psr', psr.length, 'mapped', mapped, 'unmapped', lines.length - mapped, 'out KB', Math.round(fs.statSync(outFile).size / 1024));
 console.log('stagings', JSON.stringify(lines.reduce((a, l) => (a[l[3]] = (a[l[3]] || 0) + 1, a), {})));

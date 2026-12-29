@@ -45,6 +45,7 @@ Hasilnya `IEU_CEPA_Dashboard.html`. Build membaca Excel dari `sumber/`. Kalau fo
 - `sumber/`: 3 Excel sumber (tarif EU, tarif Indonesia, PSR).
 - `_build/`: skrip build, template, data Eurostat (`data/`), dan skrip ekstraksi Appendix 2-A-2 (`id/`).
 - `_build/official_oj.js`: koreksi data Excel ke teks resmi OJ, bunyi modalitas, dan daftar isi dengan nomor halaman PDF.
+- `_build/art.js`: bendera, ilustrasi, dan ikon komoditas (SVG yang ditanam di file, tanpa gambar dari luar).
 - `_build/proj.js` dan `_build/gsp/`: tarif GSP dan elastisitas per pos CN untuk tab Proyeksi Ekspor.
 - `_build/ntb_data.js` dan `_build/ntb.js`: daftar kode hambatan non-tarif dan pencocokannya ke CN 2023. Daftar ini **tidak** diperbarui otomatis; ubah `ntb_data.js`, jalankan `node ntb_data.js`, lalu build ulang.
 - `_build/vendor/`: [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (lisensi MIT), disematkan ke HTML untuk fitur Generate PPT.
