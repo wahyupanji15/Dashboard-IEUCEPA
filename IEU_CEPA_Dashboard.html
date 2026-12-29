@@ -498,7 +498,7 @@ const I18N = {
   secTitle: 'Per bagian (Section) HS pada tahun terpilih', secDesc: 'Persentase pos dan nilai ekspor yang sudah 0%.',
   thSec: 'Section', thSecDesc: 'Uraian', thLines: 'Pos', thFree0: 'Pos bebas T+0', thFreeK: 'Pos bebas {k}', thValFreeK: 'Nilai bebas {k}',
   kFreeLines: 'pos bebas bea pada {k}', kFreeVal: 'nilai ekspor bebas bea pada {k}', kDuty: 'estimasi bea masuk pada {k}', kSave: 'estimasi bea yang dihapus per tahun pada {k}', kSaveN: 'dibanding tarif MFN, nilai ekspor {y}',
-  cardsTitle: 'Komoditas unggulan ekspor Indonesia', cardsDesc: 'Diurutkan menurut nilai ekspor {y}. Pengelompokan HS bersifat ilustratif (ubah di PRESETS dalam kode). Klik kartu untuk membuka posnya.',
+  cardsTitle: 'Komoditas unggulan ekspor Indonesia', cardsDesc: 'Diurutkan menurut nilai ekspor {y}. Pengelompokan HS bersifat ilustratif. Klik kartu untuk membuka posnya.',
   cExp: 'Ekspor ke EU {y}', cFree0: 'Nilai bebas bea saat berlaku', cMfn: 'Rata-rata MFN (pos >0)', cLongest: 'Paling lama bebas bea', cTrqX: 'Pos TRQ / X', cPsr: 'Tipe PSR dominan', cSave: 'Bea MFN dihapus/thn (T+0)', cShare: 'dari total ekspor',
   psrTitle: 'Product-Specific Rules (Annex 3-B)', psrDesc: 'Pilih bab di kiri atau cari teks aturan (mis. MaxNOM, wholly obtained, CTH).', psrPh: 'Cari kode HS atau teks aturan…', allChapters: 'Semua bab',
   thHs: 'HS (2022)', thRule: 'Aturan', thNLines: 'Pos tarif', subRows: '(rincian di baris ↳ di bawahnya)',
@@ -546,7 +546,7 @@ const I18N = {
   secTitle: 'By HS section in the selected year', secDesc: 'Share of lines and of export value at 0%.',
   thSec: 'Section', thSecDesc: 'Description', thLines: 'Lines', thFree0: 'Lines free T+0', thFreeK: 'Lines free {k}', thValFreeK: 'Value free {k}',
   kFreeLines: 'of lines duty-free in {k}', kFreeVal: 'of export value duty-free in {k}', kDuty: 'estimated duties in {k}', kSave: 'estimated duty removed per year in {k}', kSaveN: 'vs MFN rates, {y} export values',
-  cardsTitle: 'Indonesia\'s key export commodities', cardsDesc: 'Sorted by {y} export value. HS groupings are illustrative (edit PRESETS in the code). Click a card to open its lines.',
+  cardsTitle: 'Indonesia\'s key export commodities', cardsDesc: 'Sorted by {y} export value. HS groupings are illustrative. Click a card to open its lines.',
   cExp: 'Exports to the EU {y}', cFree0: 'Value duty-free at entry into force', cMfn: 'Average MFN (lines >0)', cLongest: 'Longest to duty-free', cTrqX: 'TRQ / X lines', cPsr: 'Dominant PSR type', cSave: 'MFN duty removed/yr (T+0)', cShare: 'of total exports',
   psrTitle: 'Product-Specific Rules (Annex 3-B)', psrDesc: 'Pick a chapter on the left or search rule text (e.g. MaxNOM, wholly obtained, CTH).', psrPh: 'Search HS code or rule text…', allChapters: 'All chapters',
   thHs: 'HS (2022)', thRule: 'Rule', thNLines: 'Tariff lines', subRows: '(details in the ↳ rows below)',
@@ -1466,7 +1466,7 @@ function renderNotes() {
     vNonAV: eur(vNonAV), pNonAV: pc(vNonAV, VTOT), unm: unm.length, unmV: eur(unmV), pUnm: pc(unmV, VTOT + unmV, 2), totLY: eur(TOT_LY), vtot: eur(VTOT),
     meta: esc(TR ? TR.meta : ''), unmTop: unm.slice(0, 6).map(u => `${u[0]} (${eur(u[1])})`).join(', ') };
   const ID = `<h2>Catatan metodologi</h2><p class="desc">Data dibangun pada ${esc(D.built)}.</p><ol class="small" style="padding-left:18px;line-height:1.65">
-    <li><b>Teks acuan:</b> ${ntA(OJ_ELI, 'IEU CEPA, OJ L, 2026/2586, 23.12.2026')}, ditandatangani 21 November 2026 dan diterapkan sementara mulai 1 Januari 2027 (${ntA(NT_URL.start, 'OJ L, 2026/2868')}). Kode, tarif dasar, kategori, dan ROO dari Excel dicocokkan dengan teks ini pada ${ntDate(D.oj.checked)}; semua selisihnya tercatat di <code>_build\\official_oj.js</code>.</li>
+    <li><b>Teks acuan:</b> ${ntA(OJ_ELI, 'IEU CEPA, OJ L, 2026/2586, 23.12.2026')}, ditandatangani 21 November 2026 dan diterapkan sementara mulai 1 Januari 2027 (${ntA(NT_URL.start, 'OJ L, 2026/2868')}). Kode, tarif dasar, kategori, dan ROO dari Excel dicocokkan dengan teks ini pada ${ntDate(D.oj.checked)}; semua selisihnya sudah dibetulkan mengikuti teks ini.</li>
     <li><b>Tarif:</b> Appendix 2-A-1, ${n.tot} pos CN 2023, tarif dasar = MFN 1 Januari 2023. Uraian barang di dashboard adalah uraian CN yang diperjelas, bukan kutipan jadwal OJ.</li>
     <li><b>Tahun:</b> T+0 = saat berlaku; T+n = 1 Januari tahun ke-n sesudahnya. Kategori N tahap (B3=4, B5=6, B7=8, C=11, D=16): tarif = <code>dasar × (1 − (n+1)/N)</code>, 0% di T+(N−1), sesuai Annex 2-A paragraf 1. Tahun 0 adalah tahun mulai berlaku (paragraf 2); selama penerapan sementara, tanggalnya dihitung sejak penerapan sementara (Pasal 25.2(5)), jadi Tahun 0 = 2027.</li>
     <li><b>Bea non-ad valorem:</b> ${n.nonAV} pos memakai bea spesifik/campuran; ditampilkan sebagai “x% × tarif dasar” dan tidak ikut estimasi bea (nilai ekspornya ${n.vNonAV}, ${n.pNonAV}).</li>
@@ -1477,9 +1477,9 @@ function renderNotes() {
     <li><b>PSR:</b> Annex 3-B, ${n.psr} baris; pos CN dipetakan lewat 6 digit pertama ke rentang HS paling spesifik. Dua salah ketik di teks OJ dibaca sesuai urutannya: <code>315.81</code> sebagai 7315.81, dan <code>8518.21-8418.29</code> sebagai 8518.21-8518.29. ${n.um} pos (heading ${n.umH}) memang tidak punya aturan di Annex 3-B OJ, jadi ditandai “cek manual”.</li>
     <li><b>Hambatan non-tarif:</b> daftar kode EUDR, CBAM, antidumping/antisubsidi, dan kuota baja dibaca dari EUR-Lex pada ${D.ntb ? ntDate(D.ntb.checked) : '–'} dan dicocokkan ke CN 2023. Kode bertanda “ex” di regulasi dihitung penuh, jadi nilainya batas atas. Volume baja memakai kuantitas Eurostat. Daftarnya tidak ikut diperbarui otomatis.</li>
     <li><b>Penting:</b> dashboard ini alat bantu analisis, bukan teks hukum.</li></ol>
-    <h2 style="margin-top:18px">Cara memperbarui</h2><p class="small">Untuk daftar hambatan non-tarif, ubah <code>_build\\ntb_data.js</code> lalu jalankan <code>node ntb_data.js</code> sebelum membangun. Jalankan <code>Dashboard\\_build\\update_dashboard.ps1</code> (butuh Node.js). Tambahkan <code>-Eurostat</code> untuk mengunduh ulang data ekspor terbaru dari Eurostat sebelum membangun.</p>`;
+`;
   const EN = `<h2>Methodology</h2><p class="desc">Data built on ${esc(D.built)}.</p><ol class="small" style="padding-left:18px;line-height:1.65">
-    <li><b>Reference text:</b> ${ntA(OJ_ELI, 'IEU CEPA, OJ L, 2026/2586, 23.12.2026')}, signed on 21 November 2026 and provisionally applied from 1 January 2027 (${ntA(NT_URL.start, 'OJ L, 2026/2868')}). Codes, base rates, staging and rules of origin from the Excel files were checked against this text on ${ntDate(D.oj.checked)}; all differences are recorded in <code>_build\\official_oj.js</code>.</li>
+    <li><b>Reference text:</b> ${ntA(OJ_ELI, 'IEU CEPA, OJ L, 2026/2586, 23.12.2026')}, signed on 21 November 2026 and provisionally applied from 1 January 2027 (${ntA(NT_URL.start, 'OJ L, 2026/2868')}). Codes, base rates, staging and rules of origin from the Excel files were checked against this text on ${ntDate(D.oj.checked)}; all differences were corrected to follow this text.</li>
     <li><b>Tariffs:</b> Appendix 2-A-1, ${n.tot} CN 2023 lines, base rate = MFN on 1 January 2023. Product descriptions in the dashboard are expanded CN descriptions, not quotes from the OJ schedule.</li>
     <li><b>Years:</b> T+0 = entry into force; T+n = 1 January of the n-th following year. N-stage categories (B3=4, B5=6, B7=8, C=11, D=16): rate = <code>base × (1 − (n+1)/N)</code>, 0% in T+(N−1), per Annex 2-A, paragraph 1. Year 0 is the year of entry into force (paragraph 2); during provisional application it counts from that date (Article 25.2(5)), so Year 0 = 2027.</li>
     <li><b>Non-ad valorem duties:</b> ${n.nonAV} lines use specific/compound duties; shown as “x% × base rate” and excluded from duty estimates (their exports: ${n.vNonAV}, ${n.pNonAV}).</li>
@@ -1490,7 +1490,7 @@ function renderNotes() {
     <li><b>PSR:</b> Annex 3-B, ${n.psr} rows; CN lines are mapped by their first 6 digits to the most specific HS range. Two typos in the OJ text are read in sequence: <code>315.81</code> as 7315.81, and <code>8518.21-8418.29</code> as 8518.21-8518.29. ${n.um} lines (headings ${n.umH}) have no rule in Annex 3-B of the OJ text and are flagged “check manually”.</li>
     <li><b>Non-tariff barriers:</b> EUDR, CBAM, anti-dumping/anti-subsidy and steel quota code lists were read from EUR-Lex on ${D.ntb ? ntDate(D.ntb.checked) : '–'} and matched to CN 2023. Codes marked “ex” in the regulations are counted in full, so values are upper bounds. Steel volumes use Eurostat quantities. The lists are not updated automatically.</li>
     <li><b>Important:</b> this dashboard is an analysis aid, not the legal text.</li></ol>
-    <h2 style="margin-top:18px">How to update</h2><p class="small">Run <code>Dashboard\\_build\\update_dashboard.ps1</code> (needs Node.js). Add <code>-Eurostat</code> to re-download the latest export data from Eurostat before building.</p>`;
+`;
   useDir(_d);
   $('#metodologi').innerHTML = (LANG === 'id' ? ID : EN) + notesID();
 }
