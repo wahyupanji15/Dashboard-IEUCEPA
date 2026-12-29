@@ -96,6 +96,7 @@ tbody tr.click { cursor: pointer; } tbody tr.click:hover { background: var(--acc
 .tablewrap { max-height: 640px; overflow: auto; border: 1px solid var(--grid); border-radius: 10px; }
 .pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px; background: var(--surface-3); color: var(--ink); white-space: nowrap; font-weight: 560; }
 .pill.x { color: var(--ink-2); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
 .pill.free { background: var(--accent-wash); color: var(--accent-ink); }
 .muted { color: var(--ink-2); } .small { font-size: 12px; }
 .trunc { max-width: 440px; }
@@ -169,7 +170,7 @@ footer h5 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-
 footer ol { margin: 0; padding-left: 18px; line-height: 1.6; }
 footer .credit { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); text-align: center; color: var(--ink); }
 footer .disc { margin-top: 10px; font-style: italic; }
-@media (max-width: 760px) { .two { grid-template-columns: 1fr; } input[type="search"] { min-width: 0; width: 100%; } main { padding: 14px; } .hero { padding: 12px 14px 0; position: static; } .g2 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { #tab-proyeksi .yearbox { flex-wrap: wrap; max-width: 100%; } .two { grid-template-columns: 1fr; } input[type="search"] { min-width: 0; width: 100%; } main { padding: 14px; } .hero { padding: 12px 14px 0; position: static; } .g2 { grid-template-columns: 1fr; } }
 @media print { .hero nav, .controls, .drawer { display: none; } .hero { position: static; } section.tab { display: block; page-break-after: always; } }
 </style>
 </head>
@@ -188,6 +189,8 @@ footer .disc { margin-top: 10px; font-style: italic; }
     <button role="tab" data-tab="ringkasan" aria-selected="true" data-i="tab1"></button>
     <button role="tab" data-tab="cari" data-i="tab2"></button>
     <button role="tab" data-tab="simulasi" data-i="tab3"></button>
+    <button role="tab" data-tab="proyeksi" id="tabProj" data-i="x_tabProj"></button>
+    <button role="tab" data-tab="nontarif" id="tabNtb" data-i="x_tabNtb"></button>
     <button role="tab" data-tab="unggulan" data-i="tab4"></button>
     <button role="tab" data-tab="roo" data-i="tab5"></button>
     <button role="tab" data-tab="teks" data-i="tab6"></button>
@@ -242,6 +245,7 @@ footer .disc { margin-top: 10px; font-style: italic; }
       <select id="fStg"></select>
       <select id="fCh"></select>
       <select id="fSort"></select>
+      <select id="fNtb"></select>
       <label class="chk"><input type="checkbox" id="fPending"> <span data-i="onlyPending"></span></label>
     </div>
     <div class="controls">
@@ -269,6 +273,33 @@ footer .disc { margin-top: 10px; font-style: italic; }
     <div class="card"><h2 data-i="simDutyTitle"></h2><p class="desc" data-i="simDutyDesc"></p><div id="lineDuty"></div></div>
   </div>
   <div class="card"><h2 data-i="secTitle"></h2><p class="desc" data-i="secDesc"></p><div class="tablewrap" style="max-height:none"><table id="secTable"></table></div></div>
+</section>
+
+<section class="tab" id="tab-nontarif">
+  <div id="ntIntro" style="margin-bottom:14px"></div>
+  <div class="kpis" id="ntKpis"></div>
+  <div class="card"><h2 data-i="x_ntSec"></h2><p class="desc" data-i="x_ntSecD"></p><div class="controls" id="ntJump" style="margin-bottom:10px"></div><div class="tablewrap"><table id="ntSec"></table></div></div>
+  <div class="card"><h2 id="ntSteelT"></h2><p class="desc" id="ntSteelD"></p><div class="tablewrap"><table id="ntSteel"></table></div><p class="small muted" id="ntSteelN"></p></div>
+  <div class="card"><h2 data-i="x_ntTd"></h2><p class="desc" id="ntHeld"></p><div class="tablewrap"><table id="ntTd"></table></div><p class="small muted" id="ntTdN"></p></div>
+  <div class="card"><h2 data-i="x_ntGuide"></h2><p class="desc" data-i="x_ntGuideD"></p><div id="ntGuide"></div></div>
+  <div class="grid g2"><div class="card"><h2 data-i="x_ntCal"></h2><div class="tablewrap"><table id="ntCal"></table></div></div><div class="card"><h2 data-i="x_ntLinks"></h2><div id="ntLinks"></div></div></div>
+</section>
+<section class="tab" id="tab-proyeksi">
+  <div class="card">
+    <div class="controls" style="margin-bottom:10px">
+      <span class="small muted" data-i="x_prEl"></span>
+      <div class="seg inner" id="prEl"><button data-e="low" data-i="x_prLow"></button><button data-e="mid" data-i="x_prMid"></button><button data-e="high" data-i="x_prHigh"></button></div>
+      <span class="yearbox"><span data-i="x_prUse"></span> <b id="prUseLbl"></b><input type="range" min="30" max="100" step="1" id="prUse" style="width:170px"></span>
+      <label class="muted small"><span data-i="x_prStart"></span> <select id="prStart"></select></label>
+      <span class="yearbox"><span data-i="x_prYear"></span> <b id="prYearLbl"></b><input type="range" id="prYear" style="width:170px"></span>
+    </div>
+    <p class="desc" id="prElNote" style="margin:0"></p>
+  </div>
+  <div class="kpis" id="prKpis"></div>
+  <div class="card"><h2 data-i="x_prChart"></h2><p class="desc" id="prChartDesc"></p><div id="prChart"></div></div>
+  <div class="card"><h2 data-i="x_prScen"></h2><p class="desc" id="prScenDesc"></p><div class="tablewrap" style="max-height:none"><table id="prScen"></table></div></div>
+  <div class="card"><h2 data-i="x_prTop"></h2><p class="desc" id="prTopDesc"></p><div class="tablewrap" style="max-height:560px"><table id="prTop"></table></div></div>
+  <div class="card" id="prMethod"></div>
 </section>
 
 <section class="tab" id="tab-unggulan">
@@ -351,7 +382,7 @@ const I18N = {
   quotaTitle: 'Appendix 3-B-1: kuota aturan alternatif', cumTitle: 'Appendix 3-B-2: kumulasi dengan negara ketiga', cumDesc: 'Produk yang boleh memakai bahan dari negara tersebut dan tetap dihitung originating (lihat syarat di Bab 3).',
   thProduct: 'Produk', thAlt: 'Aturan alternatif', thQuota: 'Kuota/thn (ton)', thCountry: 'Negara',
   rk1: 'baris aturan PSR', rk2: 'aturan memuat MaxNOM', rk3: 'aturan memuat CTH', rk4: 'aturan memuat wholly obtained', rk5: 'pos tarif terpetakan ke PSR', rk6: 'nilai ekspor terpetakan ke PSR',
-  docTitle: 'Navigator teks perjanjian', docDesc: 'Daftar bab dan lampiran IEU CEPA serta Investment Protection Agreement. Teks lengkapnya dibuka di situs resmi Komisi Eropa.', docLinkNote: 'Teks resmi semua bab, lampiran, dan protokol tersedia di halaman Komisi Eropa (DG Trade): EU-Indonesia agreements, Text of the agreements.', docOpen: 'Buka teks perjanjian', docPh: 'Cari judul bab…', noDoc: 'Tidak ada dokumen yang cocok.',
+  docTitle: 'Navigator teks perjanjian', docDesc: 'Daftar isi teks IEU CEPA yang sudah ditandatangani dan terbit di Official Journal, plus Investment Protection Agreement. Klik judulnya untuk membuka PDF EUR-Lex di halaman bagian itu.', docLinkNote: 'Teks resmi: OJ L, 2026/2586, 23.12.2026 (EUR-Lex), 2.864 halaman. PDF-nya sekitar 17 MB, jadi butuh waktu saat pertama dibuka.', docOpen: 'Buka teks perjanjian', docPh: 'Cari judul bab…', noDoc: 'Tidak ada dokumen yang cocok.',
   gCEPA: 'Perjanjian CEPA: bab & annex', gProt: 'Protokol', gIPA: 'Investment Protection Agreement', chap: 'Bab',
   k1: 'ekspor Indonesia ke EU {y}', k1n: 'dibanding {p}', k2: 'nilai ekspor bebas bea saat berlaku', k2n: 'dari nilai ekspor yang cocok dengan pos tarif', k3: 'bea MFN yang dihapus per tahun di T+0', k3n: 'estimasi kasar vs MFN; lihat Catatan Metodologi',
   k4: 'pos tarif langsung 0% (A)', k4n: '{n} dari {t} pos CN8', k5: 'ekspor masih menunggu staging', k5n: 'pos B3, B5, B7, C, D', k6: 'ekspor di pos TRQ / X', k6n: 'tidak turun lewat staging',
@@ -399,7 +430,7 @@ const I18N = {
   quotaTitle: 'Appendix 3-B-1: alternative-rule quotas', cumTitle: 'Appendix 3-B-2: cumulation with third countries', cumDesc: 'Products that may use materials from the listed countries and still count as originating (see conditions in Chapter 3).',
   thProduct: 'Product', thAlt: 'Alternative rule', thQuota: 'Quota/yr (t)', thCountry: 'Countries',
   rk1: 'PSR rows', rk2: 'rules with MaxNOM', rk3: 'rules with CTH', rk4: 'rules with wholly obtained', rk5: 'of tariff lines mapped to a PSR', rk6: 'of export value mapped to a PSR',
-  docTitle: 'Agreement text navigator', docDesc: 'List of the chapters and annexes of the IEU CEPA and the Investment Protection Agreement. The full texts open on the official European Commission website.', docLinkNote: 'The official texts of all chapters, annexes and protocols are on the European Commission (DG Trade) page: EU-Indonesia agreements, Text of the agreements.', docOpen: 'Open the agreement texts', docPh: 'Search chapter titles…', noDoc: 'No matching documents.',
+  docTitle: 'Agreement text navigator', docDesc: 'Contents of the signed IEU CEPA text published in the Official Journal, plus the Investment Protection Agreement. Click a title to open the EUR-Lex PDF at that part.', docLinkNote: 'Official text: OJ L, 2026/2586, 23.12.2026 (EUR-Lex), 2,864 pages. The PDF is about 17 MB, so it takes a moment to open the first time.', docOpen: 'Open the agreement texts', docPh: 'Search chapter titles…', noDoc: 'No matching documents.',
   gCEPA: 'CEPA: chapters & annexes', gProt: 'Protocols', gIPA: 'Investment Protection Agreement', chap: 'Ch.',
   k1: 'Indonesian exports to the EU, {y}', k1n: 'vs {p}', k2: 'of export value duty-free at entry into force', k2n: 'of exports matched to tariff lines', k3: 'MFN duty removed per year at T+0', k3n: 'rough estimate vs MFN; see Methodology',
   k4: 'of tariff lines at 0% immediately (A)', k4n: '{n} of {t} CN8 lines', k5: 'exports still in staging', k5n: 'lines in B3, B5, B7, C, D', k6: 'exports in TRQ / X lines', k6n: 'no staged elimination',
@@ -467,6 +498,14 @@ const I18N_X = {
   p_title: 'Generate PPT', p_desc: 'Builds a PowerPoint (.pptx) file with charts and tables on the chosen topic, right in the browser.', p_soon: 'This feature is being prepared.',
   x_alloc: 'The value above = HS6 {h} value ({v} in {y}) split evenly across {n} BTKI lines in that HS6, because Eurostat uses EU CN8 codes.', dStar: 'Asterisk (*): paragraphs 8 and 9 of Annex 2-A (import licensing) do not apply to this line.' },
 };
+const I18N_R = {
+ id: { x_tabNtb: 'Hambatan Non-Tarif', x_ntSec: 'Ekspor yang kena, per sektor', x_ntSecD: 'Satu produk bisa kena lebih dari satu aturan, jadi kolom aturan tidak bisa dijumlahkan. Nilainya batas atas.', x_ntTd: 'Bea antidumping dan antisubsidi', x_ntGuide: 'Panduan: cara mengklaim tarif 0%', x_ntGuideD: 'Tarif CEPA tidak otomatis. Importir harus mengklaim, dengan pernyataan asal barang dari eksportir.', x_ntCal: 'Kalender aturan EU', x_ntLinks: 'Cek angka terbaru', x_ntAll: 'Semua aturan non-tarif',
+  x_tabProj: 'Proyeksi Ekspor', x_prEl: 'Elastisitas', x_prLow: 'Rendah', x_prMid: 'Tengah', x_prHigh: 'Per produk (ProTEE)', x_prUse: 'Pemanfaatan CEPA', x_prStart: 'CEPA mulai berlaku', x_prYear: 'Lihat tahun',
+  x_prChart: 'Ekspor Indonesia ke EU: dengan dan tanpa CEPA', x_prScen: 'Perbandingan tiga skenario elastisitas', x_prTop: 'Produk dengan manfaat CEPA terbesar (HS4)' },
+ en: { x_tabNtb: 'Non-Tariff Barriers', x_ntSec: 'Exports affected, by sector', x_ntSecD: 'One product can fall under several rules, so the rule columns do not add up. Values are upper bounds.', x_ntTd: 'Anti-dumping and anti-subsidy duties', x_ntGuide: 'Guide: how to claim the 0% tariff', x_ntGuideD: 'The CEPA tariff is not automatic. The importer must claim it, using a statement on origin from the exporter.', x_ntCal: 'EU rules calendar', x_ntLinks: 'Check current figures', x_ntAll: 'All non-tariff rules',
+  x_tabProj: 'Export Projection', x_prEl: 'Elasticity', x_prLow: 'Low', x_prMid: 'Mid', x_prHigh: 'Per product (ProTEE)', x_prUse: 'CEPA utilisation', x_prStart: 'CEPA applies from', x_prYear: 'View year',
+  x_prChart: 'Indonesian exports to the EU: with and without CEPA', x_prScen: 'Three elasticity scenarios compared', x_prTop: 'Products gaining most from CEPA (HS4)' },
+};
 const I18N_P = {
  id: { p_topic: 'Topik', p_exec: 'Ringkasan eksekutif IEU CEPA (dua arah)', p_eu: 'Akses ke EU (tarif EU · ekspor Indonesia)', p_id: 'Akses ke ID (tarif Indonesia · impor dari EU)', p_sector: 'Sektor atau bab HS tertentu',
   p_dir: 'Arah', p_item: 'Sektor / bab', p_groups: 'Kelompok komoditas', p_chapters: 'Bab HS', p_go: 'Buat PPT', p_outline: 'Isi presentasi', p_busy: 'Sedang membuat…', p_done: 'Selesai: {f} sudah diunduh.', p_err: 'Gagal membuat PPT:', p_nolib: 'Pustaka PptxGenJS tidak ada di file ini.',
@@ -481,13 +520,13 @@ const I18N_P = {
   p_o_kpi: 'Headline figures', p_o_access1: 'Real CEPA impact (duty status at entry into force)', p_o_stg: 'Staging categories', p_o_top: 'Top 10 HS4 products and duty status', p_o_sim: 'Year simulation: duty-free share & estimated duties', p_o_ch: 'Chapters with the largest value not duty-free at T+0',
   p_o_skpi: 'Sector headline figures + duty-status mix', p_o_lines: 'Largest tariff lines in this sector', p_o_psr: 'Applicable Rules of Origin (PSR)', h_sP: '4 topic types ready' },
 };
-Object.keys(I18N_X).forEach(lg => Object.assign(I18N[lg], I18N_X[lg], I18N_P[lg]));
+Object.keys(I18N_X).forEach(lg => Object.assign(I18N[lg], I18N_X[lg], I18N_P[lg], I18N_R[lg]));
 const OVR = {
  id: { thCode: 'BTKI 2022', impDesc: 'Nilai impor {y} dibagi menurut status bea: MFN sudah 0% (CEPA tidak mengubah apa pun), baru 0% karena CEPA saat berlaku, turun bertahap, dan tetap MFN/kuota/MOP. Penyebut: impor yang cocok dengan pos tarif.',
-  imp_none: 'tetap MFN / kuota / MOP (TRQ, X, MOP 50)', k6: 'nilai impor tetap MFN / kuota / MOP', stgDesc: 'Sebaran nilai impor atau jumlah pos per kategori. B5_a digabung ke B5; MOP 50 ditampilkan terpisah.',
+  imp_none: 'tetap MFN / kuota / MOP (TRQ, X, MOP 50)', k6: 'nilai impor tetap MFN / kuota / MOP', stgDesc: 'Sebaran nilai impor atau jumlah pos per kategori. B5 50 digabung ke B5; MOP 50 ditampilkan terpisah.',
   topDesc: 'Nilai ekspor EU ke Indonesia tahun {y}. Nilai per pos BTKI adalah pembagian rata dari HS6, jadi tampilan per HS4 lebih andal. Klik baris untuk detail.' },
  en: { thCode: 'BTKI 2022', impDesc: '{y} imports split by duty status: MFN already 0% (CEPA changes nothing), newly 0% via CEPA at entry into force, phased down, and staying MFN/quota/MOP. Denominator: imports matched to tariff lines.',
-  imp_none: 'stays MFN / quota / MOP (TRQ, X, MOP 50)', k6: 'of imports staying MFN / quota / MOP', stgDesc: 'Import value or tariff lines by category. B5_a is merged into B5; MOP 50 is shown separately.',
+  imp_none: 'stays MFN / quota / MOP (TRQ, X, MOP 50)', k6: 'of imports staying MFN / quota / MOP', stgDesc: 'Import value or tariff lines by category. B5 50 is merged into B5; MOP 50 is shown separately.',
   topDesc: 'EU exports to Indonesia in {y}. Per-BTKI-line values are an even split of the HS6 value, so the HS4 view is more reliable. Click a row for details.' },
 };
 const DIRSUB = {
@@ -586,8 +625,8 @@ function mkModel(side, dir) {
     let isEP = false, trq = false, frac, zeroYear, group;
     if (dir === 'id') {
       trq = /^TRQ/.test(stg);
-      if (stg === 'B5_a') { frac = k => k < 5 ? 0.5 : 0; zeroYear = 5; group = 'B5'; }
-      else if (/^MOP/.test(stg)) { frac = () => 1; zeroYear = null; group = 'MOP'; }
+      if (stg === 'B5 50') { frac = k => k < 5 ? 0.5 : 0; zeroYear = 5; group = 'B5'; }
+      else if (/^MOP/.test(stg)) { frac = k => k < 15 ? 1 : 0.5; zeroYear = null; group = 'MOP'; }
       else { const n = N[stg]; frac = k => trq || stg === 'X' || !n ? 1 : Math.max(0, 1 - (k + 1) / n); zeroYear = trq || stg === 'X' || !n ? null : n - 1; group = trq ? 'TRQ' : stg; }
     } else {
       isEP = /\(EP\)/.test(stg); const core = stg.replace(/\s*\(EP\)/, '').replace(/^TRQ-HS \/ B5$/, 'B5');
@@ -640,6 +679,8 @@ function openTab(name) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
   if (name === 'simulasi') renderSim();
+  if (name === 'proyeksi') renderProj();
+  if (name === 'nontarif') renderNtb();
   if (MODE === 'eu' || MODE === 'id') curSub = name;
   if (name === 'exec') renderExec();
   history.replaceState(null, '', name === 'home' ? location.pathname + location.search : '#' + (MODE === 'eu' || MODE === 'id' ? MODE + '/' + name : name));
@@ -650,7 +691,7 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openTab
 let MODE = 'home', curSub = 'ringkasan';
 function setDir(d) {
   useDir(d); calcPsrLines();
-  Object.assign(S, { q: '', stg: '', ch: '', pending: false, limit: 200 }); $('#q').value = ''; $('#fPending').checked = false; rooCh = ''; $('#rq').value = '';
+  Object.assign(S, { q: '', stg: '', ch: '', pending: false, ntb: '', limit: 200 }); $('#q').value = ''; $('#fNtb').value = ''; $('#fPending').checked = false; rooCh = ''; $('#rq').value = '';
   setLang(LANG);
 }
 function openMode(m, tab) {
@@ -658,7 +699,9 @@ function openMode(m, tab) {
   const isDir = m === 'eu' || m === 'id';
   MODE = m;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  $('#tabs').hidden = !isDir;
+  $('#tabs').hidden = !isDir; $('#tabProj').hidden = m === 'id' || !D.proj; $('#tabNtb').hidden = $('#fNtb').hidden = m === 'id' || !D.ntb;
+  if ($('#tabProj').hidden) { if (tab === 'proyeksi') tab = 'simulasi'; if (curSub === 'proyeksi') curSub = 'simulasi'; }
+  if ($('#tabNtb').hidden) { if (tab === 'nontarif') tab = 'ringkasan'; if (curSub === 'nontarif') curSub = 'ringkasan'; }
   if (isDir && m !== DIR) setDir(m);
   renderDirBanner();
   openTab(isDir ? (tab || curSub) : m);
@@ -843,6 +886,7 @@ function fillSelects() {
   let ch = `<option value="">${t('allCh')}</option>`;
   for (let c = 1; c <= 97; c++) if (L.some(l => l.ch === c)) ch += `<option value="${c}">${String(c).padStart(2, '0')} ${esc((chName[c] || '').slice(0, 55))}</option>`;
   $('#fCh').innerHTML = ch;
+  if (NT) { const v = $('#fNtb').value; $('#fNtb').innerHTML = '<option value="">' + t('x_ntAll') + '</option>' + ['any', ...NT_K].map(k => '<option value="' + k + '">' + esc(ntLbl(k)) + '</option>').join(''); $('#fNtb').value = v; }
   $('#fSort').innerHTML = `<option value="value">${t('sortVal')}</option><option value="code">${t('sortCode')}</option>`;
   $('#heatMetric').innerHTML = [['exp', t('mExp', { y: LY })], ['pending', t('mPend')], ['free0', t('mFree')], ['mfn', t('mMfn')]].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
   [$('#fStg').value, $('#fCh').value, $('#fSort').value, $('#heatMetric').value] = keep;
@@ -858,7 +902,7 @@ function matchQ(l, q) {
 }
 function runSearch() {
   const k = S.year;
-  S.res = L.filter(l => matchQ(l, S.q) && (!S.ch || l.ch === +S.ch) && (!S.stg || (S.stg.startsWith('grp:') ? l.group === S.stg.slice(4) : l.stg === S.stg)) && (!S.pending || !isFree(l, 0)));
+  S.res = L.filter(l => matchQ(l, S.q) && (!S.ch || l.ch === +S.ch) && (!S.stg || (S.stg.startsWith('grp:') ? l.group === S.stg.slice(4) : l.stg === S.stg)) && (!S.pending || !isFree(l, 0)) && (!S.ntb || ntHas(l, S.ntb)));
   if (S.sort === 'value') S.res.sort((a, b) => b.v - a.v || a.cn.localeCompare(b.cn));
   $('#resCount').textContent = t('found', { n: nf(S.res.length, 0), y: LY, v: eur(sum(S.res, l => l.v)) });
   $('#yLbl1').textContent = ylabel(k);
@@ -872,19 +916,20 @@ let deb; $('#q').oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.
 $('#fStg').onchange = e => { S.stg = e.target.value; runSearch(); };
 $('#fCh').onchange = e => { S.ch = e.target.value; runSearch(); };
 $('#fSort').onchange = e => { S.sort = e.target.value; runSearch(); };
+$('#fNtb').onchange = e => { S.ntb = e.target.value; runSearch(); };
 $('#fPending').onchange = e => { S.pending = e.target.checked; runSearch(); };
 $('#yr1').oninput = e => { S.year = +e.target.value; runSearch(); };
 $('#moreBtn').onclick = () => { S.limit += 400; runSearch(); };
 function gotoSearch({ q = '', stg = '', ch = '', pending = false }) {
-  Object.assign(S, { q, stg: stg ? (GROUPS.includes(stg) ? 'grp:' + stg : stg) : '', ch: String(ch || ''), pending, limit: 200 });
+  Object.assign(S, { q, stg: stg ? (GROUPS.includes(stg) ? 'grp:' + stg : stg) : '', ch: String(ch || ''), pending, ntb: '', limit: 200 }); $('#fNtb').value = '';
   $('#q').value = q; $('#fStg').value = S.stg; $('#fCh').value = S.ch; $('#fPending').checked = pending;
   openTab('cari'); runSearch();
 }
 $('#exportBtn').onclick = () => {
   const k = S.year, q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const head = ['CN 2023', t('thDesc'), ...YEARS.map(y => 'Export ' + y + ' (EUR)'), t('thMfn'), t('thStg'), t('thRate', { k: ylabel(k) }), t('thFreeAt'), 'PSR HS', 'PSR rule'];
+  const head = ['CN 2023', t('thDesc'), ...YEARS.map(y => 'Export ' + y + ' (EUR)'), t('thMfn'), t('thStg'), t('thRate', { k: ylabel(k) }), t('thFreeAt'), 'PSR HS', 'PSR rule', ...(DIR === 'eu' && NT ? [t('x_tabNtb')] : [])];
   const rows = S.res.map(l => [l.cn, l.desc, ...YEARS.map((_, j) => l.tv ? l.tv[j] : 0), l.base, l.stg, rateText(l, k), freeAtText(l),
-    l.psr.map(j => D.psr[j].hs + (D.psr[j].label ? ' ' + D.psr[j].label : '')).join(' | '), l.psr.map(j => D.psr[j].rule).filter(Boolean).join(' | ')]);
+    l.psr.map(j => D.psr[j].hs + (D.psr[j].label ? ' ' + D.psr[j].label : '')).join(' | '), l.psr.map(j => D.psr[j].rule).filter(Boolean).join(' | '), ...(DIR === 'eu' && NT ? [NT_K.filter(k => ntHas(l, k)).map(ntLbl).join(' | ')] : [])]);
   const blob = new Blob(['\uFEFF' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'IEU-CEPA_search.csv'; a.click(); URL.revokeObjectURL(a.href);
 };
@@ -908,6 +953,7 @@ function openDetail(l) {
       ${l.num > 0 && l.v ? `<p class="small">${t('dDuty', { a: '<b>' + eur(dutyMfn(l)) + '</b>', b: '<b>' + eur(dutyAt(l, 0)) + '</b>' })}</p>` : ''}`
       : `<p class="small muted">${t('dNoTrade', { ys: YEARS.join('–') })}</p>`}
     ${DIR === 'id' && l.tv ? `<p class="small muted">${t('x_alloc', { h: l.cn.slice(0, 6), v: eur(TR.h6[l.cn.slice(0, 6)][YEARS.length - 1]), y: LY, n: L.filter(x => x.cn.slice(0, 6) === l.cn.slice(0, 6)).length })}</p>` : ''}${DIR === 'id' && l.mark ? `<div class="note">${t('dStar')}</div>` : ''}
+    ${ntDetail(l)}
     <h4>${t('dModal')}</h4><p class="small">${esc(mod)}</p>
     ${l.zeroYear > 0 && !l.already0 ? `<h4>${t('dPath')}</h4><div id="dChart"></div>` : ''}
     <details><summary class="small muted" style="cursor:pointer;margin-top:6px">${t('dTable')}</summary><table class="small"><thead><tr><th>${t('year')}</th><th class="num">${t('thRate', { k: '' })}</th><th class="num">${t('dRemain')}</th></tr></thead><tbody>${path.map(k => `<tr><td>${esc(ylabel(k))}</td><td class="num">${isFree(l, k) ? '<span class="pill free">0</span>' : esc(rateText(l, k))}</td><td class="num muted">${l.trq || l.stg === 'X' || l.already0 ? '' : Math.round(l.frac(k) * 100) + '%'}</td></tr>`).join('')}</tbody></table></details>
@@ -925,6 +971,118 @@ function openDetail(l) {
 }
 function closeDetail() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+/* ================= HAMBATAN NON-TARIF ================= */
+const NT = D.ntb;
+const NT_K = ['eudr', 'cbam', 'td', 'sq', 'eudr27'];
+const NT_URL = { a2m: 'https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant', rosa: 'https://trade.ec.europa.eu/access-to-markets/en/content/presenting-rosa', ska: 'https://ska.kemendag.go.id',
+  start: 'http://data.europa.eu/eli/notice/2026/2868/oj', cepa: 'http://data.europa.eu/eli/agree_internation/2026/2586/oj',
+  sq: 'https://eur-lex.europa.eu/eli/reg/2026/1384/oj', sqd: 'https://eur-lex.europa.eu/eli/reg_impl/2026/2819/oj', eudr: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918', cbam: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R0956-20251020' };
+const taricUrl = cn => 'https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&Area=ID&Taric=' + (cn ? cn.padEnd(10, '0') : '');
+const ntA = (href, txt) => `<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
+const ntDate = s => new Date(s + 'T00:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' });
+if (NT) MODELS.eu.L.forEach(l => { l.nt = (NT.row[l.i] || []).map(([m, ex]) => ({ ...NT.measures[m], ex })); });
+const ntHas = (l, k) => !!l.nt && l.nt.some(m => k === 'any' ? m.k !== 'eudr27' : m.k === k);
+const ntLbl = k => ({ eudr: ['Kena EUDR', 'EUDR applies'], eudr27: ['EUDR mulai 30-12-2027', 'EUDR from 30-12-2027'], cbam: ['Kena CBAM', 'CBAM applies'], td: ['Ada bea antidumping/antisubsidi', 'Anti-dumping/anti-subsidy duty'], sq: ['Ada kuota baja', 'Steel quota applies'], any: ['Kena salah satu aturan', 'Any of these rules'] }[k][LANG === 'id' ? 0 : 1]);
+// CEPA menurunkan bea pos ini sampai 0%, tetapi bea tambahan atau kuota baja tetap berlaku
+const ntHeld = l => l.num > 0 && l.zeroYear !== null && (ntHas(l, 'td') || ntHas(l, 'sq'));
+const NT_SEC = [
+  ['Sawit & oleokimia', 'Palm oil & oleochemicals', /^(1207|1511|1513|1516|1518|1520|2306|2905|2915|2916|3401|3823|3826)/], ['Besi & baja', 'Iron & steel', /^7[23]/], ['Kayu & furnitur', 'Wood & furniture', /^(44|9401|9403|9406)/],
+  ['Karet & ban', 'Rubber & tyres', /^40/], ['Kopi & kakao', 'Coffee & cocoa', /^(0901|2101|18)/], ['Pulp & kertas', 'Pulp & paper', /^4[78]/], ['Aluminium', 'Aluminium', /^76/], ['Alas kaki', 'Footwear', /^64/],
+  ['Tekstil & pakaian', 'Textiles & apparel', /^(5|6[0-3])/], ['Mesin & elektronik', 'Machinery & electronics', /^8[45]/], ['Bahan bakar mineral', 'Mineral fuels', /^27/], ['Kimia & plastik lain', 'Other chemicals & plastics', /^(2[89]|3)/], ['Pangan & pertanian lain', 'Other food & agriculture', /^([01]|2[0-4])/], ['Lainnya', 'Other', /./]];
+function ntSteel() {                                         // volume tahun terakhir dibanding kuota tahunan yang bisa dipakai Indonesia
+  return NT.measures.filter(m => m.k === 'sq' && m.q >= 1000).map(m => { const cap = (m.t || 0) + (m.sh || 0), over = Math.max(0, m.q - cap); return { ...m, cap, over, vOver: m.q ? m.v * over / m.q : 0 }; }).sort((a, b) => b.vOver - a.vOver || b.v - a.v);
+}
+const SQ_NAME = { '1A': ['Pelat canai panas', 'Hot-rolled sheets and strips'], 2: ['Pelat canai dingin', 'Cold-rolled sheets'], 4: ['Pelat berlapis logam (4A + 4B)', 'Metallic coated sheets (4A + 4B)'], 7: ['Pelat tebal (quarto)', 'Quarto plates'], 8: ['Baja nirkarat canai panas', 'Stainless hot-rolled'], 9: ['Baja nirkarat canai dingin', 'Stainless cold-rolled'], 10: ['Pelat tebal nirkarat canai panas', 'Stainless hot-rolled quarto plates'], 16: ['Kawat gulung', 'Wire rod'] };
+function gotoNtb(k, q = '') { gotoSearch({ q }); S.ntb = k; $('#fNtb').value = k; runSearch(); }
+function renderNtb() {
+  if (!NT) return;
+  const id = LANG === 'id', A = MODELS.eu.L, VT = MODELS.eu.VTOT, Y = MODELS.eu.LY, val = f => sum(A.filter(f), l => l.v), T = (a, b) => id ? a : b;
+  const st = ntSteel(), vOver = sum(st, s => s.vOver), vAny = val(l => ntHas(l, 'any')), held = A.filter(l => l.v && ntHeld(l)), hSave = sum(held, dutyMfn);
+  $('#ntIntro').innerHTML = `<div class="note">${T(`Tarif 0% dari CEPA tidak menghapus aturan lain di perbatasan EU. Tab ini menghitung <b>berapa ekspor Indonesia yang kena</b>. Untuk transaksi, cek angka terbaru di ${ntA(taricUrl(''), 'TARIC')} dan ${ntA(NT_URL.a2m, 'Access2Markets')}. Aturan dicek pada ${ntDate(NT.checked)}.`,
+    `A 0% CEPA tariff does not remove other EU border rules. This tab measures <b>how much Indonesian export value they touch</b>. For actual shipments, check current figures in ${ntA(taricUrl(''), 'TARIC')} and ${ntA(NT_URL.a2m, 'Access2Markets')}. Rules checked on ${ntDate(NT.checked)}.`)}</div>`;
+  $('#ntKpis').innerHTML = kpiHtml([
+    [pc(vAny, VT, 0), T(`ekspor ${Y} masuk cakupan minimal satu aturan`, `of ${Y} exports fall under at least one rule`), eur(vAny) + T(' dari ', ' of ') + eur(VT)],
+    [eur(val(l => ntHas(l, 'eudr'))), 'EUDR', T('bukti bebas deforestasi', 'proof of being deforestation-free')],
+    [eur(val(l => ntHas(l, 'cbam'))), 'CBAM', T('biaya karbon, dibayar importir', 'carbon cost, paid by the importer')],
+    [eur(val(l => ntHas(l, 'td'))), T('Antidumping & antisubsidi', 'Anti-dumping & anti-subsidy'), T('bea tambahan di atas tarif', 'extra duty on top of the tariff')],
+    [eur(vOver), T('Ekspor baja di atas kuota', 'Steel exports above quota'), T(`kalau volume ${Y} terulang; bea 50%`, `if ${Y} volumes repeat; 50% duty`), 'alt'],
+  ]);
+  const cell = v => v ? eur(v) : '<span class="muted">–</span>', rest = new Set(A.filter(l => l.v));
+  const secs = NT_SEC.map(([a, b, re]) => { const ls = [...rest].filter(l => re.test(l.cn)); ls.forEach(l => rest.delete(l)); const v = f => sum(ls.filter(f), l => l.v); return { n: T(a, b), v: v(() => 1), any: v(l => ntHas(l, 'any')), k: NT_K.map(k => v(l => ntHas(l, k))), last: re.source === '.' }; }).sort((a, b) => a.last - b.last || b.any - a.any || b.v - a.v);
+  $('#ntSec').innerHTML = `<thead><tr><th>${T('Sektor', 'Sector')}</th><th class="num">${T('Ekspor', 'Exports')} ${Y}</th><th class="num">EUDR</th><th class="num">CBAM</th><th class="num">${T('Antidumping', 'Anti-dumping')}</th><th class="num">${T('Kuota baja', 'Steel quota')}</th><th class="num">${T('EUDR tambahan 2027', 'EUDR extra 2027')}</th><th class="num">${T('Minimal satu aturan', 'At least one rule')}</th><th style="width:14%"></th></tr></thead><tbody>` +
+    secs.map(s => `<tr><td>${esc(s.n)}</td><td class="num">${eur(s.v)}</td>${s.k.map(v => `<td class="num">${cell(v)}</td>`).join('')}<td class="num"><b>${s.v ? pc(s.any, s.v, 0) : '–'}</b></td><td><div class="bar" style="margin:6px 0"><span style="width:${s.v ? 100 * s.any / s.v : 0}%"></span></div></td></tr>`).join('') +
+    `<tr><td><b>Total</b></td><td class="num"><b>${eur(sum(secs, s => s.v))}</b></td>${NT_K.map((k, i) => `<td class="num"><b>${cell(sum(secs, s => s.k[i]))}</b></td>`).join('')}<td class="num"><b>${pc(sum(secs, s => s.any), VT, 0)}</b></td><td></td></tr></tbody>`;
+  $('#ntJump').innerHTML = `<span class="small muted">${T('Lihat produknya:', 'See the products:')}</span> ` + NT_K.map(k => `<button class="btn" data-k="${k}">${esc(ntLbl(k))}</button>`).join(' ');
+  $('#ntJump').querySelectorAll('button').forEach(b => b.onclick = () => gotoNtb(b.dataset.k));
+
+  const ton = v => nf(v, 0), top = st[0];
+  $('#ntSteelT').textContent = T('Kuota baja: volume ekspor dibanding kuota', 'Steel quota: export volume against quota');
+  $('#ntSteelD').innerHTML = T(`Sejak 1 Juli 2026 EU mengenakan bea 50% untuk baja di luar kuota, dan mitra FTA tidak dikecualikan. Kuota kategori 1A untuk Indonesia ${ton(top.t)} ton setahun, sedangkan ekspor ${Y} ${ton(top.q)} ton. Untuk 1A, Indonesia tidak bisa memakai kuota sisa. Ekspor 1A di ${Y} memang melonjak, dari ${eur(top.vp)} setahun sebelumnya menjadi ${eur(top.v)}.`,
+    `Since 1 July 2026 the EU charges 50% on steel outside quota, and FTA partners are not exempt. Indonesia’s category 1A quota is ${ton(top.t)} tonnes a year, while ${Y} exports were ${ton(top.q)} tonnes. For 1A, Indonesia cannot use the residual quota. Exports of 1A did surge in ${Y}, from ${eur(top.vp)} a year earlier to ${eur(top.v)}.`);
+  $('#ntSteel').innerHTML = `<thead><tr><th>${T('Kategori', 'Category')}</th><th class="num">${T('Nilai', 'Value')} ${Y}</th><th class="num">${T('Volume', 'Volume')} ${Y} (${T('ton', 'tonnes')})</th><th class="num">${T('Kuota khusus Indonesia', 'Indonesia-only quota')}</th><th class="num">${T('Kuota bersama negara lain', 'Quota shared with others')}</th><th class="num">${T('Volume di atas semua kuota', 'Volume above all quotas')}</th><th class="num">${T('Nilai di atas kuota', 'Value above quota')}</th></tr></thead><tbody>` +
+    st.map(s => `<tr><td><b>${s.cat}</b> · ${esc((SQ_NAME[s.cat] || ['', ''])[id ? 0 : 1])}</td><td class="num">${eur(s.v)}</td><td class="num">${ton(s.q)}</td><td class="num">${s.t ? ton(s.t) : '<span class="muted">–</span>'}</td><td class="num">${s.sh ? ton(s.sh) : '<span class="muted">–</span>'}</td><td class="num">${s.over ? '<b>' + ton(s.over) + '</b>' : '0'}</td><td class="num">${cell(s.vOver)}</td></tr>`).join('') + '</tbody>';
+  $('#ntSteelN').innerHTML = T(`Hitungan ini optimistis: kuota bersama dianggap habis dipakai Indonesia sendiri, padahal diperebutkan dengan negara lain. Volume ${Y} dihitung per tahun kalender dan terjadi sebelum aturan ini berlaku, sedangkan kuota dihitung 1 Juli–30 Juni dan dibagi per triwulan. Hanya kategori dengan ekspor minimal 1.000 ton.`,
+    `This is an optimistic calculation: it assumes Indonesia alone uses all of the shared quota, which other countries compete for. ${Y} volumes are per calendar year and predate this regime, while quotas run 1 July–30 June and are split by quarter. Only categories with at least 1,000 tonnes of exports.`);
+
+  const td = NT.measures.map((m, i) => ({ ...m, ls: A.filter(l => (NT.row[l.i] || []).some(z => z[0] === i)) })).filter(m => m.k === 'td').map(m => ({ ...m, v: sum(m.ls, l => l.v), s: sum(m.ls.filter(ntHeld), dutyMfn) })).sort((a, b) => b.v - a.v);
+  const TY = { AD: ['Antidumping', 'Anti-dumping'], CVD: ['Antisubsidi', 'Anti-subsidy'], AC: ['Perluasan antidumping Tiongkok', 'Extended China anti-dumping'] };
+  $('#ntHeld').innerHTML = T(`<b>${eur(sum(held, l => l.v))}</b> ekspor ${Y} akan bebas tarif lewat CEPA, tetapi tetap kena bea tambahan atau kuota baja. Hemat bea dari CEPA untuk produk itu maksimal <b>${eur(hSave)}</b> per tahun dibanding tarif MFN, saat tarif sudah 0%. Bea tambahannya bisa lebih besar dari hemat itu.`,
+    `<b>${eur(sum(held, l => l.v))}</b> of ${Y} exports become tariff-free under CEPA but still face extra duties or the steel quota. CEPA savings on those products are at most <b>${eur(hSave)}</b> a year compared with MFN, once the tariff reaches 0%. The extra duty can outweigh that saving.`);
+  $('#ntTd').innerHTML = `<thead><tr><th>${T('Produk', 'Product')}</th><th>${T('Jenis', 'Type')}</th><th class="num">${T('Bea tambahan', 'Extra duty')}</th><th class="num">${T('Ekspor', 'Exports')} ${Y}</th><th class="num">${T('Hemat tarif CEPA/tahun', 'CEPA tariff saving/yr')}</th><th>Status</th><th>${T('Regulasi', 'Regulation')}</th></tr></thead><tbody>` +
+    td.map(m => `<tr><td><b>${esc(m.p[id ? 0 : 1])}</b></td><td class="small">${TY[m.ty][id ? 0 : 1]}</td><td class="num" style="white-space:nowrap">${esc(m.r[id ? 0 : 1])}</td><td class="num">${m.v >= 5e3 ? eur(m.v) : '<span class="muted">–</span>'}</td><td class="num">${m.s >= 5e3 ? eur(m.s) : '<span class="muted">–</span>'}</td><td class="small">${esc(m.st[id ? 0 : 1])}</td><td class="small">${ntA(m.url, esc(m.reg))}</td></tr>`).join('') + '</tbody>';
+  $('#ntTdN').innerHTML = T('Besar bea berbeda per perusahaan; rentang di atas untuk eksportir Indonesia pada tanggal cek. Nilai ekspor adalah batas atas, karena banyak aturan hanya mengenai sebagian barang dalam satu kode. Baja nirkarat canai dingin kena dua bea sekaligus, jadi jangan dijumlahkan.',
+    'Duties differ by company; the ranges above are for Indonesian exporters on the check date. Export values are upper bounds, because many rules cover only part of a code. Stainless cold-rolled faces both duties, so do not add those rows.');
+
+  const steps = id ? [
+    `<b>Pastikan barang memenuhi Rules of Origin.</b> Cek aturan per produk di tab Cari Produk atau Rules of Origin, lalu simpan bukti hitungannya.`,
+    `<b>Siapkan nomor eksportir.</b> Pernyataan asal barang memuat nomor eksportir sesuai aturan Indonesia. Aturan pelaksana (Permendag) untuk IEU CEPA belum ditemukan per ${ntDate(NT.checked)}. Media memberitakan pendaftaran dibuka di ${ntA(NT_URL.ska, 'e-SKA')} sejak 15 Desember 2026; ini belum dicek ke pengumuman resmi, jadi konfirmasi dulu ke Kemendag.`,
+    `<b>Tulis pernyataan asal barang</b> di invoice atau dokumen lain yang menjelaskan barangnya dengan rinci. Eksportir yang membuat dan bertanggung jawab (Pasal 3.18). Versi Inggris wajib ada.`,
+    `<b>Kirim ke importir.</b> Importir yang mengajukan klaim tarif 0% dalam pemberitahuan impor di EU (Pasal 3.16 dan 3.17).`,
+    `<b>Jaga barang tidak berubah di jalan.</b> Transit boleh, asal barang tidak diolah (Pasal 3.14).`,
+    `<b>Simpan dokumen minimal 4 tahun</b> (importir minimal 3 tahun, Pasal 3.21). Pabean EU bisa memeriksa asal barang belakangan (Pasal 3.23).`] : [
+    `<b>Check that the goods meet the Rules of Origin.</b> Look up the product rule in the Product Search or Rules of Origin tab, and keep the supporting calculation.`,
+    `<b>Get an exporter number.</b> The statement on origin carries an exporter number assigned under Indonesian rules. No Indonesian implementing regulation for IEU CEPA was found as of ${ntDate(NT.checked)}. Media report that registration opened in ${ntA(NT_URL.ska, 'e-SKA')} on 15 December 2026; this has not been checked against an official notice, so confirm with the Ministry of Trade.`,
+    `<b>Write the statement on origin</b> on the invoice or another document that describes the goods in detail. The exporter makes it and is responsible for it (Article 3.18). An English version is required.`,
+    `<b>Send it to the importer.</b> The importer claims the 0% tariff in the EU import declaration (Articles 3.16 and 3.17).`,
+    `<b>Keep the goods unaltered on the way.</b> Transit is allowed, as long as the goods are not processed (Article 3.14).`,
+    `<b>Keep records for at least 4 years</b> (importers at least 3 years, Article 3.21). EU customs can verify origin later (Article 3.23).`];
+  $('#ntGuide').innerHTML = `<ol style="padding-left:20px;line-height:1.7;margin:0 0 14px">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <h3 style="font-size:13.5px;margin:0 0 6px">${T('Teks pernyataan (Annex 3-C, versi Inggris)', 'Statement text (Annex 3-C, English version)')}</h3>
+    <div class="rule" id="ntStmt" style="white-space:pre-line">(Period: from ______ to ______)
+The exporter of the products covered by this document (Exporter Reference No ______) declares that, except where otherwise clearly indicated, these products are of Indonesia preferential origin.
+(Place and date)
+(Printed name and signature of the exporter)</div>
+    <div class="controls" style="margin:8px 0"><button class="btn" id="ntCopy">${T('Salin teks', 'Copy text')}</button></div>
+    <ul class="small" style="padding-left:18px;line-height:1.65">${(id ? ['<b>Period</b> hanya diisi untuk beberapa pengiriman barang yang sama dalam maksimal 12 bulan. Cara ini baru bisa dipakai setelah Indonesia memberi notifikasi ke EU; kalau tidak dipakai, kosongkan.', 'Kalau eksportir sudah punya nomor, tanda tangan tidak wajib. Tempat dan tanggal boleh dihilangkan kalau sudah ada di dokumen.', 'Pernyataan berlaku 12 bulan sejak dibuat.', `Barang yang sudah di perjalanan atau masih dalam pengawasan pabean saat perjanjian mulai berlaku bisa ikut tarif CEPA, asal diklaim dalam 12 bulan. Teksnya memakai kata “may”, jadi pastikan ke pabean EU (Pasal 3.31).`, 'Kesalahan kecil di pernyataan tidak membatalkan klaim (Pasal 3.19).']
+      : ['Fill in <b>Period</b> only for repeated shipments of identical goods within at most 12 months. This becomes available once Indonesia notifies the EU; otherwise leave it blank.', 'Exporters with an assigned number do not have to sign. Place and date can be left out if the document already shows them.', 'The statement is valid for 12 months from the date it is made.', 'Goods in transit or under customs control when the agreement starts to apply may get the CEPA tariff if claimed within 12 months. The text says “may”, so confirm with EU customs (Article 3.31).', 'Minor errors in the statement do not void the claim (Article 3.19).']).map(z => `<li>${z}</li>`).join('')}</ul>
+    <p class="small muted">${T(`Nomor pasal mengikuti teks yang ditandatangani, ${ntA(ojPart('Chapter 3'), 'OJ L, 2026/2586, Bab 3')}.`, `Article numbers follow the signed text, ${ntA(ojPart('Chapter 3'), 'OJ L, 2026/2586, Chapter 3')}.`)}</p>`;
+  $('#ntCopy').onclick = () => { const b = $('#ntCopy'), done = ok => { b.textContent = ok ? T('Tersalin ✓', 'Copied ✓') : T('Blok teksnya lalu Ctrl+C', 'Select the text, then Ctrl+C'); setTimeout(() => { b.textContent = T('Salin teks', 'Copy text'); }, 1800); };
+    try { navigator.clipboard.writeText($('#ntStmt').textContent).then(() => done(1), () => done(0)); } catch (e) { done(0); } };
+
+  const cal = [
+    ['2026-12-30', T('EUDR mulai berlaku', 'EUDR starts to apply'), T('Usaha mikro dan kecil mulai 30 Juni 2027, kecuali untuk produk yang sebelumnya diatur EU Timber Regulation.', 'Micro and small operators from 30 June 2027, except for products previously under the EU Timber Regulation.'), NT_URL.eudr],
+    ['2026-12-31', T('GSP untuk Indonesia berakhir', 'GSP for Indonesia ends'), T('Tarif preferensi beralih ke CEPA.', 'Preferential access moves to CEPA.'), 'https://trade.ec.europa.eu/access-to-markets/en/news/eus-renewed-gsp-scheme-key-updates-2027'],
+    ['2027-01-01', T('CEPA berlaku sementara', 'CEPA provisionally applied'), T('Diumumkan di Official Journal 29 Desember 2026.', 'Announced in the Official Journal on 29 December 2026.'), NT_URL.start],
+    ['2027-07-01', T('Kuota baja tahun kedua dimulai', 'Second steel quota year starts'), T('Kuota dihitung 1 Juli–30 Juni.', 'Quotas run 1 July–30 June.'), NT_URL.sq],
+    ['2027-09-30', T('Laporan CBAM pertama oleh importir', 'First CBAM declaration by importers'), T('Untuk impor sepanjang 2026. Importir di bawah 50 ton per tahun dibebaskan.', 'For imports during 2026. Importers below 50 tonnes a year are exempt.'), NT_URL.cbam],
+    ['2027-12-14', T('Larangan produk kerja paksa', 'Forced labour product ban'), T('Berlaku untuk semua produk.', 'Applies to all products.'), 'https://eur-lex.europa.eu/eli/reg/2024/3015/oj'],
+    ['2027-12-30', T('Cakupan EUDR bertambah', 'EUDR scope widens'), T('Antara lain kopi instan, sabun, dan beberapa turunan sawit.', 'Includes instant coffee, soap and more palm derivatives.'), NT_URL.eudr]];
+  $('#ntCal').innerHTML = `<thead><tr><th>${T('Tanggal', 'Date')}</th><th>${T('Perubahan', 'Change')}</th><th>${T('Keterangan', 'Notes')}</th></tr></thead><tbody>${cal.map(c => `<tr><td style="white-space:nowrap">${ntDate(c[0])}</td><td>${ntA(c[3], c[1])}</td><td class="small">${c[2]}</td></tr>`).join('')}</tbody>`;
+  $('#ntLinks').innerHTML = `<ul style="padding-left:18px;line-height:1.75;margin:0">${[
+    [taricUrl(''), 'TARIC', T('bea, antidumping, dan sisa kuota per kode barang', 'duties, anti-dumping and quotas per goods code')],
+    [NT_URL.a2m, 'Access2Markets, My Trade Assistant', T('syarat produk, pajak, dan prosedur impor per negara EU', 'product requirements, taxes and import procedures per EU country')],
+    [NT_URL.rosa, 'ROSA', T('membantu menilai asal barang', 'helps assess the origin of goods')]].map(z => `<li>${ntA(z[0], z[1])}: ${z[2]}</li>`).join('')}</ul>
+    <p class="small muted">${T('Tab ini hanya memantau EUDR, CBAM, bea antidumping/antisubsidi, dan kuota baja. Syarat lain seperti SPS, keamanan pangan, bahan kimia (REACH), kemasan, dan label tidak dihitung; cek di Access2Markets.', 'This tab only tracks EUDR, CBAM, anti-dumping/anti-subsidy duties and the steel quota. Other requirements such as SPS, food safety, chemicals (REACH), packaging and labelling are not counted; check Access2Markets.')}</p>`;
+}
+function ntDetail(l) {                                       // blok di halaman detail produk
+  if (!NT || DIR !== 'eu') return '';
+  const id = LANG === 'id', seen = [...new Set(l.nt.map(m => m.k))], T = (a, b) => id ? a : b;
+  const items = NT_K.filter(k => seen.includes(k) && !(k === 'eudr27' && seen.includes('eudr'))).map(k => { const ms = l.nt.filter(m => m.k === k), ex = ms.every(m => m.ex);
+    return `<li style="margin-bottom:6px"><span class="pill warn">${esc(ntLbl(k))}</span> <span class="small">${ms.map(m => (m.p ? esc(m.p[id ? 0 : 1]) + ', ' : m.cat ? T('kategori ', 'category ') + m.cat + ', ' : '') + ntA(m.url, esc(m.reg))).join('; ')}${ex ? T('. Hanya sebagian barang dalam kode ini.', '. Only part of the goods in this code.') : ''}</span></li>`; });
+  return `<h4>${T('Aturan lain di perbatasan EU', 'Other EU border rules')}</h4>${items.length ? `<ul style="list-style:none;padding:0;margin:0 0 6px">${items.join('')}</ul>` : `<p class="small">${T('Tidak masuk daftar EUDR, CBAM, antidumping, maupun kuota baja.', 'Not on the EUDR, CBAM, anti-dumping or steel quota lists.')}</p>`}
+    <p class="small muted">${T('Dicek', 'Checked')} ${ntDate(NT.checked)}. ${T('Angka terbaru:', 'Current figures:')} ${ntA(taricUrl(l.cn), 'TARIC ' + cnFmt(l.cn))} · ${ntA(NT_URL.a2m, 'Access2Markets')}. ${T('Syarat lain (SPS, standar, label) tetap bisa berlaku.', 'Other requirements (SPS, standards, labelling) may still apply.')}</p>`;
+}
 
 /* ================= SIMULASI ================= */
 let simYear = 0;
@@ -957,6 +1115,136 @@ function renderSim() {
 $('#yr2').oninput = e => { simYear = +e.target.value; renderSim(); };
 const eifIn = $('#eifYear'); if (EIF) eifIn.value = EIF;
 eifIn.onchange = () => { const v = +eifIn.value; EIF = v >= 2020 && v <= 2050 ? v : 0; localStorage.setItem('ieucepa-eif', EIF || ''); renderAll(); };
+
+/* ================= PROYEKSI EKSPOR ================= */
+const PR = { e: 'mid', use: 78, start: EIF >= 2027 && EIF <= 2032 ? EIF : 2027, year: 0 };
+const PR_E = { low: 2, mid: 5.03, high: null };              // null = elastisitas per produk (ProTEE)
+const PR_ON = () => D.proj && MODELS.eu;
+if (PR_ON()) { MODELS.eu.L.forEach(l => { const r = D.proj.row[l.i]; if (r) l.pr = { g: r[0], ug: r[1], e: r[2], src: r[3], t0: l.num - r[1] * (l.num - r[0]) }; }); PR.year = PR.start + 10; }
+const prLines = () => MODELS.eu.L.filter(l => l.pr);
+const prE = (l, s) => PR_E[s] ?? l.pr.e;
+const prCepa = (l, y, use, start) => y < start ? l.num : l.num - use * (l.num - l.num * l.frac(Math.min(MAXY, y - start)));
+const prX = (l, tar, e) => l.v * Math.pow((1 + tar / 100) / (1 + l.pr.t0 / 100), -e);
+// Total ekspor tahun y (EUR, harga 2025). Sampai akhir GSP: sama dengan nilai dasar.
+function prTot(y, s, use, start) {
+  const P = prLines(), rest = VTOT_EU() - sum(P, l => l.v);
+  if (y <= D.proj.gspEnd) { const b = VTOT_EU(); return { no: b, ce: b }; }
+  return { no: rest + sum(P, l => prX(l, l.num, prE(l, s))), ce: rest + sum(P, l => prX(l, prCepa(l, y, use, start), prE(l, s))) };
+}
+const VTOT_EU = () => MODELS.eu.VTOT;
+const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x), d);
+const sEur = x => (x > 0 ? '+' : x < 0 ? '−' : '') + eur(Math.abs(x));
+function prChart(el, Y, main, band) {
+  const W = el.clientWidth || 700, H = 300, m = { l: 62, r: 92, t: 16, b: 30 }, n = Y.length - 1;
+  const all = [...main.map(p => p.no), ...main.map(p => p.ce), ...band.flat()], lo = Math.floor(Math.min(...all) / 1e9 - 0.3) * 1e9, hi = Math.ceil(Math.max(...all) / 1e9 + 0.3) * 1e9;
+  const x = i => m.l + (W - m.l - m.r) * i / n, y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  const path = a => a.map((v, i) => (i ? 'L' : 'M') + x(i) + ',' + y(v)).join(''), step = W < 620 ? 3 : 2;
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  for (let g = 0; g <= 4; g++) { const v = lo + (hi - lo) * g / 4; s += `<line class="gridl" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 7}" y="${y(v) + 4}" text-anchor="end">€${nf(v / 1e9, 1)}${LANG === 'id' ? ' M' : 'bn'}</text>`; }
+  Y.forEach((yr, i) => { if (i % step === 0) s += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle">${yr}</text>`; });
+  s += `<path d="${path(band.map(b => b[1]))}${band.map((b, i) => [b[0], i]).reverse().map(([v, i]) => 'L' + x(i) + ',' + y(v)).join('')}Z" fill="var(--accent)" opacity=".13"/>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(main[0].no)}" y2="${y(main[0].no)}" stroke="var(--ink-2)" stroke-dasharray="5 4"/>`;
+  [['no', 'var(--s2)'], ['ce', 'var(--accent)']].forEach(([k, c]) => { const a = main.map(p => p[k]);
+    s += `<path d="${path(a)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(a[n])}" r="4.5" fill="${c}" stroke="var(--surface)" stroke-width="2"/><text x="${x(n) + 9}" y="${y(a[n]) + 4}" style="fill:var(--ink);font-weight:620">${eur(a[n])}</text>`; });
+  const sel = Y.indexOf(PR.year); s += `<line x1="${x(sel)}" x2="${x(sel)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="3 3"/><line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink-2)" style="display:none"/><rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  const id = LANG === 'id', lab = { ce: id ? 'Dengan CEPA' : 'With CEPA', no: id ? 'Tanpa CEPA (kembali ke MFN)' : 'Without CEPA (back to MFN)', b: id ? 'Rentang tiga skenario, dengan CEPA' : 'Range of the three scenarios, with CEPA', r: id ? 'Ekspor 2025' : '2025 exports' };
+  el.innerHTML = `<div style="margin-bottom:6px"><span class="lg"><i style="background:var(--accent)"></i>${lab.ce}</span><span class="lg"><i style="background:var(--s2)"></i>${lab.no}</span><span class="lg"><i style="background:var(--accent);opacity:.25;height:10px"></i>${lab.b}</span><span class="lg"><i style="height:0;border-top:2px dashed var(--ink-2);border-radius:0"></i>${lab.r}</span></div>` + s;
+  const hit = el.querySelector('.hit'), xh = el.querySelector('.xh');
+  hit.onmousemove = e => { const r = hit.getBoundingClientRect(), i = Math.max(0, Math.min(n, Math.round((e.clientX - r.left) / r.width * n))), p = main[i]; xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.style.display = '';
+    showTip(e, `<b>${Y[i]}</b><br>${lab.ce}: ${eur(p.ce)}<br>${lab.no}: ${eur(p.no)}<br>${id ? 'Selisih' : 'Gap'}: ${sEur(p.ce - p.no)}<br><span class="muted small">${lab.b}: ${eur(band[i][0])} – ${eur(band[i][1])}</span>`); };
+  hit.onmouseleave = () => { xh.style.display = 'none'; hideTip(); };
+}
+function renderProj() {
+  if (!PR_ON()) return;
+  const id = LANG === 'id', last = PR.start + MAXY, base = VTOT_EU(), use = PR.use / 100, ly = MODELS.eu.LY;
+  PR.year = Math.max(D.proj.gspEnd + 1, Math.min(last, PR.year));
+  document.querySelectorAll('#prEl button').forEach(b => b.classList.toggle('on', b.dataset.e === PR.e));
+  $('#prUse').value = PR.use; $('#prUseLbl').textContent = PR.use + '%';
+  $('#prStart').innerHTML = [2027, 2028, 2029, 2030, 2031, 2032].map(y => `<option ${y === PR.start ? 'selected' : ''}>${y}</option>`).join('');
+  const yr = $('#prYear'); yr.min = D.proj.gspEnd + 1; yr.max = last; yr.value = PR.year;
+  $('#prYearLbl').textContent = PR.year + (PR.year >= PR.start ? ' (T+' + (PR.year - PR.start) + ')' : '');
+  $('#prElNote').innerHTML = { low: id ? '<b>Rendah, ε = 2 untuk semua produk.</b> Estimasi jangka panjang Boehm, Levchenko & Pandalai-Nayar (2023) dari perubahan tarif MFN; penyesuaian penuh butuh 7–10 tahun.' : '<b>Low, ε = 2 for all products.</b> Long-run estimate of Boehm, Levchenko & Pandalai-Nayar (2023) from MFN tariff changes; full adjustment takes 7–10 years.',
+    mid: id ? '<b>Tengah, ε = 5,03 untuk semua produk.</b> Median meta-analisis Head & Mayer (2014), estimasi gravity struktural berbasis tarif.' : '<b>Mid, ε = 5.03 for all products.</b> Median of the Head & Mayer (2014) meta-analysis, tariff-based structural gravity estimates.',
+    high: id ? `<b>Per produk HS6 dari CEPII ProTEE</b> (Fontagné, Guimbard & Orefice 2022), median ${nf(D.proj.median)}. Dibatasi maksimum ${nf(D.proj.cap)} (persentil ke-90) supaya nilai ekstrem tidak mendominasi.` : `<b>Per HS6 product from CEPII ProTEE</b> (Fontagné, Guimbard & Orefice 2022), median ${nf(D.proj.median)}. Capped at ${nf(D.proj.cap)} (90th percentile) so extreme values do not dominate.` }[PR.e];
+  const T = prTot(PR.year, PR.e, use, PR.start), pct = v => sgn(100 * (v / base - 1)) + '%';
+  $('#prKpis').innerHTML = kpiHtml([
+    [eur(T.ce), id ? `ekspor ${PR.year} dengan CEPA` : `${PR.year} exports with CEPA`, `<b>${pct(T.ce)}</b> (${sEur(T.ce - base)}) ${id ? 'dibanding ekspor' : 'against exports in'} ${ly}`],
+    [sEur(T.ce - T.no), id ? 'manfaat CEPA per tahun' : 'CEPA benefit per year', id ? 'dengan CEPA dikurangi tanpa CEPA, tahun yang sama' : 'with CEPA minus without CEPA, same year'],
+    [eur(T.no), id ? `ekspor ${PR.year} tanpa CEPA` : `${PR.year} exports without CEPA`, `<b>${pct(T.no)}</b> (${sEur(T.no - base)}) ${id ? 'karena GSP berakhir 31 Des 2026' : 'because GSP ends on 31 Dec 2026'}`, 'alt'],
+    [eur(base), id ? `ekspor ${ly} (titik awal)` : `${ly} exports (starting point)`, id ? 'nilai yang cocok dengan pos tarif' : 'value matched to tariff lines', 'mute'],
+  ]);
+  const Y = Array.from({ length: last - 2025 + 1 }, (_, i) => 2025 + i), S = Object.keys(PR_E);
+  const P3 = Object.fromEntries(S.map(s => [s, Y.map(y => prTot(y, s, use, PR.start))]));
+  $('#prChartDesc').textContent = id ? 'Harga 2025, tanpa pertumbuhan ekonomi. Tiap titik adalah dampak jangka panjang dari tarif tahun itu, setelah perdagangan menyesuaikan penuh; dalam kenyataan perubahannya bertahap.' : 'In 2025 prices, no economic growth. Each point is the long-run effect of that year’s tariffs once trade has fully adjusted; in reality the change is gradual.';
+  prChart($('#prChart'), Y, P3[PR.e], Y.map((_, i) => { const v = S.map(s => P3[s][i].ce); return [Math.min(...v), Math.max(...v)]; }));
+  $('#prScenDesc').textContent = id ? `Tahun ${PR.year}, pemanfaatan CEPA ${PR.use}%. Elastisitas adalah sumber ketidakpastian terbesar, jadi baca hasilnya sebagai rentang.` : `Year ${PR.year}, CEPA utilisation ${PR.use}%. Elasticity is the largest source of uncertainty, so read the result as a range.`;
+  const nm = { low: t('x_prLow') + ' · ε = 2', mid: t('x_prMid') + ' · ε = ' + nf(5.03, 2), high: t('x_prHigh') };
+  $('#prScen').innerHTML = `<thead><tr><th>${id ? 'Skenario' : 'Scenario'}</th><th>${id ? 'Dasar' : 'Basis'}</th><th class="num">${id ? 'Tanpa CEPA' : 'Without CEPA'}</th><th class="num">${id ? 'Dengan CEPA' : 'With CEPA'}</th><th class="num">${id ? 'CEPA vs' : 'CEPA vs'} ${ly}</th><th class="num">${id ? 'Manfaat CEPA/thn' : 'CEPA benefit/yr'}</th></tr></thead><tbody>` +
+    S.map(s => { const q = prTot(PR.year, s, use, PR.start); return `<tr class="click" data-e="${s}"><td>${s === PR.e ? '<b>' + nm[s] + '</b>' : nm[s]}</td><td class="small muted">${{ low: 'Boehm et al. (2023)', mid: 'Head & Mayer (2014)', high: 'Fontagné et al. (2022)' }[s]}</td><td class="num">${eur(q.no)} <span class="muted small">${pct(q.no)}</span></td><td class="num">${eur(q.ce)}</td><td class="num"><b>${pct(q.ce)}</b> <span class="muted small">${sEur(q.ce - base)}</span></td><td class="num"><b>${sEur(q.ce - q.no)}</b></td></tr>`; }).join('') + '</tbody>';
+  $('#prScen').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { PR.e = tr.dataset.e; renderProj(); });
+  const G = {}; prLines().forEach(l => (G[l.cn.slice(0, 4)] = G[l.cn.slice(0, 4)] || []).push(l));
+  const rows = Object.entries(G).map(([k, ls]) => { const v = sum(ls, l => l.v), w = f => sum(ls, l => l.v * f(l)) / v, no = sum(ls, l => prX(l, l.num, prE(l, PR.e))), ce = sum(ls, l => prX(l, prCepa(l, PR.year, use, PR.start), prE(l, PR.e)));
+    return { k, v, mfn: w(l => l.num), t0: w(l => l.pr.t0), tc: w(l => prCepa(l, PR.year, use, PR.start)), e: w(l => prE(l, PR.e)), d25: ce - v, dNo: no - v, gain: ce - no, top: ls.reduce((a, b) => b.v > a.v ? b : a) }; }).sort((a, b) => b.gain - a.gain).slice(0, 25);
+  const r1 = x => nf(x, 1) + '%';
+  $('#prTopDesc').textContent = id ? `Tahun ${PR.year}. Hanya pos dengan bea ad valorem dan ada ekspornya. Tarif = rata-rata tertimbang nilai ekspor, sudah memperhitungkan pemanfaatan GSP/CEPA. Klik baris untuk melihat pos tarifnya.` : `Year ${PR.year}. Ad valorem lines with exports only. Tariffs are export-weighted averages after GSP/CEPA utilisation. Click a row to see its tariff lines.`;
+  $('#prTop').innerHTML = `<thead><tr><th>#</th><th>HS4</th><th>${id ? 'Pos terbesar di HS4 ini' : 'Largest line in this HS4'}</th><th class="num">${id ? 'Ekspor' : 'Exports'} ${ly}</th><th class="num">MFN</th><th class="num">${id ? 'Tarif efektif' : 'Effective rate'} ${ly}</th><th class="num">${id ? 'Tarif dgn CEPA' : 'Rate with CEPA'}</th><th class="num" style="text-transform:none">ε</th><th class="num">${id ? 'Tanpa CEPA' : 'Without CEPA'}</th><th class="num">${id ? 'Dengan CEPA' : 'With CEPA'}</th><th class="num">${id ? 'Manfaat CEPA' : 'CEPA benefit'}</th></tr></thead><tbody>` +
+    rows.map((r, i) => `<tr class="click" data-k="${r.k}"><td class="muted">${i + 1}</td><td class="code">${r.k}</td><td class="small">${esc(prDesc(r.top))}</td><td class="num">${eur(r.v)}</td><td class="num">${r1(r.mfn)}</td><td class="num">${r1(r.t0)}</td><td class="num">${r1(r.tc)}</td><td class="num">${nf(r.e, 1)}</td><td class="num">${sEur(r.dNo)}</td><td class="num">${sEur(r.d25)}</td><td class="num"><b>${sEur(r.gain)}</b></td></tr>`).join('') + '</tbody>';
+  $('#prTop').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S_sortValue(); gotoSearch({ q: tr.dataset.k }); });
+  renderProjMethod(use);
+}
+const prDesc = l => { const d = /^[A-Za-z]/.test(l.desc) ? l.desc : (chName[l.ch] || l.desc); return d.length > 80 ? d.slice(0, 80) + '…' : d; };
+function S_sortValue() { S.sort = 'value'; $('#fSort').value = 'value'; }
+function renderProjMethod(use) {
+  const id = LANG === 'id', a = (h, x) => `<a href="${h}" target="_blank" rel="noopener">${x}</a>`, f = x => `<code style="display:block;padding:9px 12px;margin:6px 0;background:var(--surface-2);border-radius:8px;font-size:12.5px;white-space:pre-wrap">${x}</code>`;
+  const P = prLines(), vP = sum(P, l => l.v), non = MODELS.eu.L.filter(l => l.num === null && l.v), n6 = pc(sum(P.filter(l => l.pr.src === 6), l => l.v), vP);
+  const elig = P.filter(l => l.pr.g < l.num), eUse = sum(elig, l => l.v * l.pr.ug);
+  const x = P.find(l => l.cn === '64041100'); let ex = '';
+  if (x) { const k = PR.year, tc = prCepa(x, k, use, PR.start), e = prE(x, PR.e), xn = prX(x, x.num, e), xc = prX(x, tc, e), p2 = v => nf(v, 2);
+    ex = `<h2 style="font-size:14px;margin-top:16px">${id ? 'Contoh hitungan' : 'Worked example'}: CN 6404 11 00 (${id ? 'sepatu olahraga' : 'sports footwear'}), ${k}</h2>` + f(
+      `t₀ (2025)  = ${p2(x.num)} − ${nf(x.pr.ug * 100, 0)}% × (${p2(x.num)} − ${p2(x.pr.g)}) = ${p2(x.pr.t0)}%\nt₁ ${id ? 'tanpa CEPA' : 'without CEPA'} = MFN = ${p2(x.num)}%\nt₁ ${id ? 'dengan CEPA' : 'with CEPA'}  = ${p2(x.num)} − ${PR.use}% × (${p2(x.num)} − ${p2(x.num * (k < PR.start ? 1 : x.frac(Math.min(MAXY, k - PR.start))))}) = ${p2(tc)}%\nε = ${p2(e)};  X₀ = ${eur(x.v)}\n${id ? 'Tanpa CEPA' : 'Without CEPA'}: X₀ × (${nf(1 + x.num / 100, 4)} / ${nf(1 + x.pr.t0 / 100, 4)})^−${p2(e)} = ${eur(xn)}\n${id ? 'Dengan CEPA' : 'With CEPA'}: X₀ × (${nf(1 + tc / 100, 4)} / ${nf(1 + x.pr.t0 / 100, 4)})^−${p2(e)} = ${eur(xc)}`); }
+  $('#prMethod').innerHTML = `<h2>${id ? 'Metode dan dasar ilmiah' : 'Method and scientific basis'}</h2><p class="desc">${id ? 'Partial equilibrium per pos tarif, dari keluarga model yang sama dengan SMART di WITS (Bank Dunia/UNCTAD).' : 'Partial equilibrium per tariff line, from the same model family as SMART in WITS (World Bank/UNCTAD).'}</p>` +
+  `<h2 style="font-size:14px">1. ${id ? 'Rumus asli SMART' : 'Original SMART equations'} (Laird & Yeats 1986, Annex I)</h2>` +
+  f(`${id ? 'Trade creation, pers. (11)' : 'Trade creation, eq. (11)'}:\nTC = M · Em · dt / [ (1 + t) · (1 − Em/Ex) ]\n\n${id ? 'Trade diversion, pers. (15)' : 'Trade diversion, eq. (15)'}:\nTD = (M / ΣMk) · [ ΣMk · ΣMK · Es · dp ] / [ ΣMk + ΣMK + ΣMk · Es · dp ]\n\n${id ? 'Total' : 'Total'} = TC + TD`) +
+  `<p class="small">${id ? 'M = impor awal; Em = elastisitas permintaan impor (negatif); Ex = elastisitas penawaran ekspor; Es = elastisitas substitusi antarnegara pemasok; t = tarif; dp = perubahan relatif harga dari pemasok k terhadap pemasok lain K. Kalau Ex tak terhingga (asumsi standar), (1 − Em/Ex) = 1 dan tidak ada efek harga.' : 'M = initial imports; Em = import demand elasticity (negative); Ex = export supply elasticity; Es = elasticity of substitution between supplier countries; t = tariff; dp = relative price change of supplier k against other suppliers K. If Ex is infinite (the standard assumption), (1 − Em/Ex) = 1 and there is no price effect.'}</p>` +
+  `<h2 style="font-size:14px;margin-top:16px">2. ${id ? 'Rumus yang dipakai di tab ini' : 'Equations used in this tab'}</h2>` +
+  f(`t₀ = MFN − u_GSP × (MFN − GSP)\nt₁ = MFN − u_CEPA × (MFN − ${id ? 'tarif CEPA tahun itu' : 'CEPA rate that year'})      ${id ? 'tanpa CEPA' : 'without CEPA'}: t₁ = MFN\nX₁ = X₀ × [ (1 + t₁) / (1 + t₀) ]^(−ε)\n${id ? 'Manfaat CEPA' : 'CEPA benefit'} = X₁(CEPA) − X₁(${id ? 'tanpa CEPA' : 'without CEPA'})`) +
+  `<ul class="small" style="padding-left:18px;line-height:1.65">${(id ? [
+    'Bentuk pangkat adalah versi non-linear dari pers. (11) dengan Ex tak terhingga; untuk perubahan tarif besar lebih tepat daripada bentuk linear.',
+    'ε adalah elastisitas perdagangan bilateral dari model gravity. Angka ini sudah memuat perpindahan dari negara pemasok lain, jadi TD <b>tidak ditambahkan lagi</b> supaya tidak dihitung dua kali. Karena itu hasilnya bukan keluaran SMART murni.',
+    'Tarif awal memakai preferensi × rata-rata pemanfaatan, sama seperti yang dilakukan Laird & Yeats (paragraf 10–11) untuk GSP.'] : [
+    'The power form is the non-linear version of eq. (11) with infinite Ex; it is more accurate than the linear form for large tariff changes.',
+    'ε is a bilateral trade elasticity from gravity models. It already includes switching away from other suppliers, so TD is <b>not added again</b> to avoid double counting. The result is therefore not a pure SMART output.',
+    'The initial tariff uses preference × average utilisation, as Laird & Yeats (paragraphs 10–11) do for the GSP.']).map(z => `<li>${z}</li>`).join('')}</ul>` + ex +
+  `<h2 style="font-size:14px;margin-top:16px">3. ${id ? 'Data dan asumsi' : 'Data and assumptions'}</h2><ul class="small" style="padding-left:18px;line-height:1.65">${(id ? [
+    `<b>Tarif GSP</b> dihitung dengan Art. 7 Reg. 978/2012: non-sensitif 0%; sensitif MFN − 3,5 poin; tekstil dan pakaian MFN × 80%. Seksi S-1a, S-3 (termasuk sawit), S-5, dan S-9a (kayu) dianggap MFN karena sudah graduasi. Alas kaki ber-MFN 16,9% ke atas memakai 11,9% (Art. 7(3)); angka ini dicek di TARIC untuk 6404 11 00 dan diterapkan ke alas kaki lain dengan MFN setara.`,
+    `Daftar sensitif berasal dari Annex V versi 2012, dicocokkan ke CN 2023. Tarif GSP lain <b>belum</b> dicek satu per satu ke TARIC.`,
+    `<b>Pemanfaatan GSP</b>: alas kaki 90%, tekstil/pakaian dan mesin 50%, lainnya 78% (GSP Hub, 2024). Sebagai cek, model ini memberi nilai impor GSP ${eur(eUse)} pada ${MODELS.eu.LY}; GSP Hub mencatat €5,6 M pada 2024.`,
+    `<b>Elastisitas ProTEE</b> memakai HS 2007: ${n6} nilai ekspor kena bea cocok langsung di HS6, sisanya memakai rata-rata HS4 atau bab. Tidak ada tabel konversi resmi yang dipakai.`,
+    `<b>Tanpa CEPA</b>: semua produk kembali ke MFN mulai 2027. <b>CEPA mulai ${PR.start}</b> adalah pilihan pengguna; Penerapan sementara mulai 1 Januari 2027 sudah diumumkan di Official Journal (OJ L, 2026/2868).`] : [
+    `<b>GSP rates</b> follow Art. 7 of Reg. 978/2012: non-sensitive 0%; sensitive MFN − 3.5 points; textiles and clothing MFN × 80%. Sections S-1a, S-3 (including palm oil), S-5 and S-9a (wood) are treated as MFN because they graduated. Footwear with MFN of 16.9% or more uses 11.9% (Art. 7(3)); this was checked in TARIC for 6404 11 00 and applied to other footwear with an equivalent MFN.`,
+    `The sensitive list is the 2012 version of Annex V, matched to CN 2023. Other GSP rates have <b>not</b> been checked one by one in TARIC.`,
+    `<b>GSP utilisation</b>: footwear 90%, textiles/clothing and machinery 50%, others 78% (GSP Hub, 2024). As a check, the model gives GSP imports of ${eur(eUse)} in ${MODELS.eu.LY}; GSP Hub reports €5.6bn in 2024.`,
+    `<b>ProTEE elasticities</b> use HS 2007: ${n6} of dutiable export value matches directly at HS6, the rest uses HS4 or chapter averages. No official concordance table is used.`,
+    `<b>Without CEPA</b>: all products return to MFN from 2027. <b>CEPA from ${PR.start}</b> is the user’s choice; provisional application from 1 January 2027 has been announced in the Official Journal (OJ L, 2026/2868).`]).map(z => `<li>${z}</li>`).join('')}</ul>` +
+  `<h2 style="font-size:14px;margin-top:16px">4. ${id ? 'Yang belum dihitung' : 'Not included'}</h2><ul class="small" style="padding-left:18px;line-height:1.65">${(id ? [
+    `Pertumbuhan ekonomi, kurs, kapasitas produksi, dan perjanjian dagang EU dengan negara pesaing.`, `Hambatan non-tarif (misalnya EUDR, CBAM, SPS), bea antidumping, kuota baja, dan penangguhan tarif otonom EU. Besarnya ekspor yang kena ada di tab Hambatan Non-Tarif.`,
+    `Pangsa pasar yang sudah besar. Untuk produk yang didominasi Indonesia, misalnya sawit, ruang naik kemungkinan lebih kecil dari hasil model.`,
+    `Produk baru yang belum diekspor, pos dengan bea spesifik/campuran (${eur(sum(non, l => l.v))}), serta kuota TRQ (dianggap tetap MFN).`] : [
+    `Economic growth, exchange rates, production capacity, and EU trade agreements with competing countries.`, `Non-tariff barriers (such as EUDR, CBAM, SPS), anti-dumping duties, the steel quota, and autonomous EU tariff suspensions. The Non-Tariff Barriers tab shows how much export value they touch.`,
+    `Already large market shares. For products dominated by Indonesia, such as palm oil, the room to grow is probably smaller than the model suggests.`,
+    `New products not yet exported, lines with specific/compound duties (${eur(sum(non, l => l.v))}), and TRQs (kept at MFN).`]).map(z => `<li>${z}</li>`).join('')}</ul>` +
+  `<h2 style="font-size:14px;margin-top:16px">5. ${id ? 'Rujukan' : 'References'}</h2><ol class="small" style="padding-left:18px;line-height:1.65">` + [
+    `Laird, S. & Yeats, A. (1986). ${a('https://wits.worldbank.org/data/public/SMARTMethodology.pdf', 'The UNCTAD Trade Policy Simulation Model: A Note on the Methodology, Data and Uses')}. UNCTAD Discussion Paper No. 19.`,
+    `Armington, P. (1969). A Theory of Demand for Products Distinguished by Place of Production. <i>IMF Staff Papers</i>, 16, 159–178.`,
+    `Fontagné, L., Guimbard, H. & Orefice, G. (2022). ${a('https://doi.org/10.1016/j.jinteco.2022.103593', 'Product-Level Trade Elasticities')}. <i>Journal of International Economics</i>, 137.`,
+    `Head, K. & Mayer, T. (2014). ${a('https://www.cepii.fr/PDF_PUB/wp/2013/wp2013-27.pdf', 'Gravity Equations: Workhorse, Toolkit, and Cookbook')}. <i>Handbook of International Economics</i>, 4, 131–195.`,
+    `Boehm, C., Levchenko, A. & Pandalai-Nayar, N. (2023). ${a('https://doi.org/10.1257/aer.20210225', 'The Long and Short (Run) of Trade Elasticities')}. <i>American Economic Review</i>, 113(4), 861–905.`,
+    `WTO & UNCTAD (2012). ${a('https://unctad.org/system/files/official-document/gds2012d2_ch4_en.pdf', 'A Practical Guide to Trade Policy Analysis, Chapter 4: Partial-equilibrium trade-policy simulation')}.`].map(z => `<li>${z}</li>`).join('') + '</ol>';
+}
+document.querySelectorAll('#prEl button').forEach(b => b.onclick = () => { PR.e = b.dataset.e; renderProj(); });
+$('#prUse').oninput = e => { PR.use = +e.target.value; renderProj(); };
+$('#prYear').oninput = e => { PR.year = +e.target.value; renderProj(); };
+$('#prStart').onchange = e => { const k = PR.year - PR.start; PR.start = +e.target.value; PR.year = PR.start + Math.max(0, k); renderProj(); };
 
 /* ================= UNGGULAN ================= */
 function renderCards() {
@@ -1019,20 +1307,22 @@ function renderPsr() {
 }
 
 /* ================= TEKS ================= */
-const EC_TEXTS = 'https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/indonesia/eu-indonesia-agreements/text-agreements_en';
-const ABBR = { TiG: ['Perdagangan Barang', 'Trade in Goods'], 'Annex 2A': ['Penghapusan Bea Masuk', 'Elimination of Customs Duties'], 'Rules of Origin': ['Ketentuan Asal Barang', 'Rules of Origin'], 'Customs and Trade Facilitation': ['Kepabeanan & Fasilitasi Perdagangan', 'Customs & Trade Facilitation'], 'Trade remedies': ['Pemulihan Perdagangan', 'Trade Remedies'], SPS: ['Sanitary & Phytosanitary', 'Sanitary & Phytosanitary'], 'Car Annex': ['Annex Kendaraan Bermotor', 'Motor Vehicles Annex'], TBT: ['Hambatan Teknis Perdagangan', 'Technical Barriers to Trade'], 'TIS and Investment': ['Perdagangan Jasa & Investasi', 'Trade in Services & Investment'], 'Capital Movement': ['Pergerakan Modal', 'Capital Movements'], 'Digital Trade': ['Perdagangan Digital', 'Digital Trade'], 'GI ANNEX': ['Annex Indikasi Geografis', 'Geographical Indications Annex'], 'IP Annex': ['Annex HKI', 'IP Annex'], 'IP(1)': ['Hak Kekayaan Intelektual', 'Intellectual Property'], GP: ['Pengadaan Pemerintah', 'Government Procurement'], 'SOE ANNEX': ['Annex BUMN', 'SOE Annex'], Competition: ['Persaingan, Subsidi & BUMN', 'Competition, Subsidies & SOEs'], ERM: ['Energi & Bahan Baku', 'Energy & Raw Materials'], TSGD: ['Perdagangan & Pembangunan Berkelanjutan', 'Trade & Sustainable Development'], SFS: ['Sistem Pangan Berkelanjutan', 'Sustainable Food Systems'], ECCB: ['Kerja Sama Ekonomi & Peningkatan Kapasitas', 'Economic Cooperation & Capacity Building'], SMEs: ['UMKM', 'SMEs'], 'Good Regulatory Practice': ['Praktik Regulasi yang Baik', 'Good Regulatory Practice'], Transparency: ['Transparansi', 'Transparency'], 'Bilateral Dialogue': ['Dialog Bilateral', 'Bilateral Dialogue'], 'DS Annexes': ['Annex Penyelesaian Sengketa', 'Dispute Settlement Annexes'], '- DS': ['Penyelesaian Sengketa', 'Dispute Settlement'], Exceptions: ['Pengecualian', 'Exceptions'], Institutional: ['Ketentuan Kelembagaan', 'Institutional Provisions'], 'Final provisions': ['Ketentuan Penutup', 'Final Provisions'], 'Initial provisions': ['Ketentuan Awal', 'Initial Provisions'], 'tariff schedule of EU': ['Jadwal Tarif EU', 'EU Tariff Schedule'], 'tariff schedule of INDONESIA': ['Jadwal Tarif Indonesia', 'Indonesia Tariff Schedule'], 'Cross-border-trade': ['Perdagangan Jasa Lintas Batas', 'Cross-border Trade in Services'], 'Specific commitments': ['Komitmen Spesifik', 'Specific Commitments'], 'Natural persons': ['Pergerakan Orang Perseorangan', 'Movement of Natural Persons'], 'Annex 8-D - MFN': ['Komitmen MFN', 'MFN Commitments'], 'Cross-border supply': ['Pasokan Jasa Lintas Batas', 'Cross-border Supply of Services'], 'liberalisation schedule': ['Jadwal Liberalisasi', 'Liberalisation Schedule'], 'Mode 4': ['Moda 4', 'Mode 4'], CMAA: ['Bantuan Administratif Timbal Balik Kepabeanan', 'Customs Mutual Administrative Assistance'], 'Palm oil': ['Protokol Minyak Sawit', 'Palm Oil Protocol'], EXPROPRIATION: ['Ekspropriasi', 'Expropriation'], 'COMPETENT AUTHORITIES': ['Otoritas Berwenang', 'Competent Authorities'], 'INVESTMENT PROTECTION': ['Perlindungan Investasi', 'Investment Protection'], 'RULES OF PROCEDURE': ['Hukum Acara', 'Rules of Procedure'], 'CODE OF CONDUCT': ['Kode Etik Panelis & Mediator', 'Code of Conduct'], OBJECTIVE: ['Tujuan & Definisi Umum', 'Objective & Definitions'], Preamble: ['Pembukaan', 'Preamble'], 'Table of Content': ['Daftar Isi', 'Table of Contents'] };
-function idTitle(f) { const k = Object.keys(ABBR).find(k => f.includes(k)); return k ? ABBR[k][LANG === 'id' ? 0 : 1] : ''; }
-function chNum(f) { const m = f.match(/Chapter\s*(\d+)/i); return m ? +m[1] : 999; }
+const OJ_ELI = D.oj.eli, OJ_REF = 'OJ L, 2026/2586';                       // teks resmi yang ditandatangani, EUR-Lex
+const IPA_ELI = 'http://data.europa.eu/eli/agree_internation/2026/2588/oj';
+const ojPage = p => D.oj.pdf + '#page=' + p;                               // buka PDF OJ di halaman tertentu
+const ojPart = part => ojPage(D.oj.toc.find(x => x[1] === part)[4]);
 function renderDocs() {
-  const q = ($('#dq').value || '').toLowerCase();
+  const q = ($('#dq').value || '').toLowerCase(), id = LANG === 'id';
   const G = { CEPA: t('gCEPA'), Protokol: t('gProt'), IPA: t('gIPA') };
+  const items = [...D.oj.toc.map(x => [...x.slice(0, 4), ojPage(x[4]), x[4]]), ['IPA', 'OJ L, 2026/2588', 'Investment Protection Agreement between the European Union and the Republic of Indonesia', 'Perjanjian Perlindungan Investasi EU–Indonesia', IPA_ELI, null]];
+  const part = s => id ? s.replace(/^Chapter/, 'Bab').replace(/^Protocol/, 'Protokol') : s;
   let h = '';
   Object.keys(G).forEach(g => {
-    const ds = D.docs.filter(d => d.group === g && (!q || (d.file + ' ' + idTitle(d.file)).toLowerCase().includes(q))).sort((a, b) => chNum(a.file) - chNum(b.file) || a.file.localeCompare(b.file));
+    const ds = items.filter(d => d[0] === g && (!q || (d[1] + ' ' + part(d[1]) + ' ' + d[2] + ' ' + d[3]).toLowerCase().includes(q)));
     if (!ds.length) return;
-    h += `<tr><th colspan="2" style="position:static;padding-top:16px">${G[g]}</th></tr>` + ds.map(d => `<tr><td class="code small" style="white-space:nowrap">${chNum(d.file) < 999 ? t('chap') + ' ' + chNum(d.file) : ''}</td><td>${esc(d.file.replace(/\.pdf$/i, ''))}${idTitle(d.file) ? ` <span class="muted small">· ${esc(idTitle(d.file))}</span>` : ''}</td></tr>`).join('');
+    h += `<tr><th colspan="3" style="position:static;padding-top:16px">${G[g]}</th></tr>` + ds.map(d => `<tr><td class="code small" style="white-space:nowrap">${esc(part(d[1]))}</td><td><a href="${esc(d[4])}" target="_blank" rel="noopener">${esc(id ? d[3] : d[2])}</a>${id ? ` <span class="muted small">· ${esc(d[2])}</span>` : ''}</td><td class="num small muted" style="white-space:nowrap">${d[5] ? (id ? 'hal. ' : 'p. ') + nf(d[5], 0) : ''}</td></tr>`).join('');
   });
-  $('#docWarn').innerHTML = `<div class="note" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:240px">${t('docLinkNote')}</span><a class="btn" href="${EC_TEXTS}" target="_blank" rel="noopener" style="background:var(--accent);color:#fff;border-color:var(--accent);font-weight:620;text-decoration:none">${t('docOpen')} ↗</a></div>`;
+  $('#docWarn').innerHTML = `<div class="note" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:240px">${t('docLinkNote')}</span><a class="btn" href="${OJ_ELI}" target="_blank" rel="noopener" style="background:var(--accent);color:#fff;border-color:var(--accent);font-weight:620;text-decoration:none">${t('docOpen')} ↗</a></div>`;
   $('#docTable').innerHTML = h || `<tr><td class="muted">${t('noDoc')}</td></tr>`;
 }
 $('#dq').oninput = renderDocs;
@@ -1047,25 +1337,29 @@ function renderNotes() {
     vNonAV: eur(vNonAV), pNonAV: pc(vNonAV, VTOT), unm: unm.length, unmV: eur(unmV), pUnm: pc(unmV, VTOT + unmV, 2), totLY: eur(TOT_LY), vtot: eur(VTOT),
     meta: esc(TR ? TR.meta : ''), unmTop: unm.slice(0, 6).map(u => `${u[0]} (${eur(u[1])})`).join(', ') };
   const ID = `<h2>Catatan metodologi</h2><p class="desc">Data dibangun pada ${esc(D.built)}.</p><ol class="small" style="padding-left:18px;line-height:1.65">
-    <li><b>Tarif:</b> <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code> (sheet <i>Tariff Schedule EU</i> & <i>Modality</i>), ${n.tot} pos CN 2023. Sheet <i>…8703</i> identik, tidak dipakai terpisah.</li>
-    <li><b>Tahun:</b> T+0 = saat berlaku; T+n = 1 Januari tahun ke-n sesudahnya. Kategori N tahap (B3=4, B5=6, B7=8, C=11, D=16): tarif = <code>dasar × (1 − (n+1)/N)</code>, 0% di T+(N−1), sesuai bunyi modalitas. Definisi “Year” tetap perlu dicek di Annex 2-A.</li>
+    <li><b>Teks acuan:</b> ${ntA(OJ_ELI, 'IEU CEPA, OJ L, 2026/2586, 23.12.2026')}, ditandatangani 21 November 2026 dan diterapkan sementara mulai 1 Januari 2027 (${ntA(NT_URL.start, 'OJ L, 2026/2868')}). Kode, tarif dasar, kategori, dan ROO dari Excel dicocokkan dengan teks ini pada ${ntDate(D.oj.checked)}; semua selisihnya tercatat di <code>_build\\official_oj.js</code>.</li>
+    <li><b>Tarif:</b> Appendix 2-A-1, ${n.tot} pos CN 2023, tarif dasar = MFN 1 Januari 2023. Uraian barang di dashboard adalah uraian CN yang diperjelas, bukan kutipan jadwal OJ.</li>
+    <li><b>Tahun:</b> T+0 = saat berlaku; T+n = 1 Januari tahun ke-n sesudahnya. Kategori N tahap (B3=4, B5=6, B7=8, C=11, D=16): tarif = <code>dasar × (1 − (n+1)/N)</code>, 0% di T+(N−1), sesuai Annex 2-A paragraf 1. Tahun 0 adalah tahun mulai berlaku (paragraf 2); selama penerapan sementara, tanggalnya dihitung sejak penerapan sementara (Pasal 25.2(5)), jadi Tahun 0 = 2027.</li>
     <li><b>Bea non-ad valorem:</b> ${n.nonAV} pos memakai bea spesifik/campuran; ditampilkan sebagai “x% × tarif dasar” dan tidak ikut estimasi bea (nilai ekspornya ${n.vNonAV}, ${n.pNonAV}).</li>
-    <li><b>(EP):</b> hanya komponen ad valorem yang dihapus; bea <i>entry price</i> tetap. <b>TRQ:</b> ${n.trq} pos tidak disimulasikan (di luar kuota tetap MFN; volume kuota di Annex 2-A Section C belum dimasukkan). <i>TRQ-HS / B5</i> disimulasikan sebagai B5.</li>
+    <li><b>(EP):</b> hanya komponen ad valorem yang dihapus; bea <i>entry price</i> tetap. <b>TRQ:</b> ${n.trq} pos tidak disimulasikan (di luar kuota tetap MFN; volume kuota tiap TRQ ada di detail produk). <i>TRQ-HS / B5</i> disimulasikan sebagai B5.</li>
     <li><b>Ekspor:</b> Eurostat Comext DS-045409, impor EU27 (reporter EU27_2020) dari Indonesia, nilai EUR (basis CIF statistik impor EU). ${n.meta}. Total ${LY}: ${n.totLY}; tercatat per CN8 dan cocok persis dengan jadwal: ${n.vtot}. ${n.unm} kode CN8 (${n.unmV}, ${n.pUnm}) tidak cocok persis karena perubahan nomenklatur CN dan tidak dialokasikan ke pos tarif. Terbesar: ${n.unmTop}.</li>
-    <li><b>Estimasi bea & penghematan:</b> nilai ekspor ${LY} × tarif (MFN atau CEPA tahun itu), hanya pos ad valorem. Ini estimasi kasar dan statis: (a) dibandingkan dengan MFN, padahal banyak produk Indonesia saat ini sudah menikmati preferensi GSP EU, sehingga penghematan riil bisa lebih kecil; (b) mengasumsikan utilisasi preferensi 100% dan semua barang memenuhi ROO; (c) tidak memperhitungkan pertumbuhan atau pengalihan perdagangan; (d) TRQ dan X dihitung pada tarif MFN.</li>
+    <li><b>Estimasi bea & penghematan:</b> nilai ekspor ${LY} × tarif (MFN atau CEPA tahun itu), hanya pos ad valorem. Ini estimasi kasar dan statis: (a) dibandingkan dengan MFN. Sampai 31 Desember 2026 banyak produk Indonesia masih memakai tarif GSP; mulai 1 Januari 2027 Indonesia keluar dari GSP, jadi MFN adalah pembanding yang berlaku tanpa CEPA; (b) mengasumsikan utilisasi preferensi 100% dan semua barang memenuhi ROO; (c) tidak memperhitungkan pertumbuhan atau pengalihan perdagangan (respons ekspor ada di tab Proyeksi Ekspor); (d) TRQ dan X dihitung pada tarif MFN.</li>
     <li><b>Persentase nilai:</b> “nilai bebas bea” memakai nilai ekspor yang cocok dengan pos tarif sebagai penyebut.</li>
-    <li><b>PSR:</b> <code>Annex 3-B … .xlsx</code>, ${n.psr} baris; pos CN dipetakan lewat 6 digit pertama ke rentang HS paling spesifik. Satu salah ketik di sumber diperbaiki (<code>315.81</code> → <code>7315.81</code>). ${n.um} pos tidak terpetakan (heading ${n.umH}), ditandai “cek manual”.</li>
+    <li><b>PSR:</b> Annex 3-B, ${n.psr} baris; pos CN dipetakan lewat 6 digit pertama ke rentang HS paling spesifik. Dua salah ketik di teks OJ dibaca sesuai urutannya: <code>315.81</code> sebagai 7315.81, dan <code>8518.21-8418.29</code> sebagai 8518.21-8518.29. ${n.um} pos (heading ${n.umH}) memang tidak punya aturan di Annex 3-B OJ, jadi ditandai “cek manual”.</li>
+    <li><b>Hambatan non-tarif:</b> daftar kode EUDR, CBAM, antidumping/antisubsidi, dan kuota baja dibaca dari EUR-Lex pada ${D.ntb ? ntDate(D.ntb.checked) : '–'} dan dicocokkan ke CN 2023. Kode bertanda “ex” di regulasi dihitung penuh, jadi nilainya batas atas. Volume baja memakai kuantitas Eurostat. Daftarnya tidak ikut diperbarui otomatis.</li>
     <li><b>Penting:</b> dashboard ini alat bantu analisis, bukan teks hukum.</li></ol>
-    <h2 style="margin-top:18px">Cara memperbarui</h2><p class="small">Jalankan <code>Dashboard\\_build\\update_dashboard.ps1</code> (butuh Node.js). Tambahkan <code>-Eurostat</code> untuk mengunduh ulang data ekspor terbaru dari Eurostat sebelum membangun.</p>`;
+    <h2 style="margin-top:18px">Cara memperbarui</h2><p class="small">Untuk daftar hambatan non-tarif, ubah <code>_build\\ntb_data.js</code> lalu jalankan <code>node ntb_data.js</code> sebelum membangun. Jalankan <code>Dashboard\\_build\\update_dashboard.ps1</code> (butuh Node.js). Tambahkan <code>-Eurostat</code> untuk mengunduh ulang data ekspor terbaru dari Eurostat sebelum membangun.</p>`;
   const EN = `<h2>Methodology</h2><p class="desc">Data built on ${esc(D.built)}.</p><ol class="small" style="padding-left:18px;line-height:1.65">
-    <li><b>Tariffs:</b> <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code> (sheets <i>Tariff Schedule EU</i> & <i>Modality</i>), ${n.tot} CN 2023 lines. The <i>…8703</i> sheet is identical and not used separately.</li>
-    <li><b>Years:</b> T+0 = entry into force; T+n = 1 January of the n-th following year. N-stage categories (B3=4, B5=6, B7=8, C=11, D=16): rate = <code>base × (1 − (n+1)/N)</code>, 0% in T+(N−1), per the modality wording. Check the definition of “Year” in Annex 2-A.</li>
+    <li><b>Reference text:</b> ${ntA(OJ_ELI, 'IEU CEPA, OJ L, 2026/2586, 23.12.2026')}, signed on 21 November 2026 and provisionally applied from 1 January 2027 (${ntA(NT_URL.start, 'OJ L, 2026/2868')}). Codes, base rates, staging and rules of origin from the Excel files were checked against this text on ${ntDate(D.oj.checked)}; all differences are recorded in <code>_build\\official_oj.js</code>.</li>
+    <li><b>Tariffs:</b> Appendix 2-A-1, ${n.tot} CN 2023 lines, base rate = MFN on 1 January 2023. Product descriptions in the dashboard are expanded CN descriptions, not quotes from the OJ schedule.</li>
+    <li><b>Years:</b> T+0 = entry into force; T+n = 1 January of the n-th following year. N-stage categories (B3=4, B5=6, B7=8, C=11, D=16): rate = <code>base × (1 − (n+1)/N)</code>, 0% in T+(N−1), per Annex 2-A, paragraph 1. Year 0 is the year of entry into force (paragraph 2); during provisional application it counts from that date (Article 25.2(5)), so Year 0 = 2027.</li>
     <li><b>Non-ad valorem duties:</b> ${n.nonAV} lines use specific/compound duties; shown as “x% × base rate” and excluded from duty estimates (their exports: ${n.vNonAV}, ${n.pNonAV}).</li>
-    <li><b>(EP):</b> only the ad valorem component is eliminated; the entry-price duty stays. <b>TRQ:</b> ${n.trq} lines are not simulated (out-of-quota stays MFN; quota volumes in Annex 2-A Section C not yet included). <i>TRQ-HS / B5</i> is simulated as B5.</li>
+    <li><b>(EP):</b> only the ad valorem component is eliminated; the entry-price duty stays. <b>TRQ:</b> ${n.trq} lines are not simulated (out-of-quota stays MFN; the volume of each TRQ is in the product details). <i>TRQ-HS / B5</i> is simulated as B5.</li>
     <li><b>Exports:</b> Eurostat Comext DS-045409, EU27 (reporter EU27_2020) imports from Indonesia, EUR values (CIF basis of EU import statistics). ${n.meta}. ${LY} total: ${n.totLY}; recorded at CN8 and exactly matched to the schedule: ${n.vtot}. ${n.unm} CN8 codes (${n.unmV}, ${n.pUnm}) do not match exactly due to CN nomenclature changes and are not allocated to tariff lines. Largest: ${n.unmTop}.</li>
-    <li><b>Duty and savings estimates:</b> ${LY} export value × rate (MFN or that year's CEPA rate), ad valorem lines only. A rough, static estimate: (a) compared with MFN, although many Indonesian products already enjoy EU GSP preferences, so real savings may be smaller; (b) assumes 100% preference utilisation and ROO compliance; (c) ignores growth and trade diversion; (d) TRQ and X lines stay at MFN.</li>
+    <li><b>Duty and savings estimates:</b> ${LY} export value × rate (MFN or that year's CEPA rate), ad valorem lines only. A rough, static estimate: (a) compared with MFN. Until 31 December 2026 many Indonesian products still use GSP rates; Indonesia leaves the GSP on 1 January 2027, so MFN is the applicable alternative without CEPA; (b) assumes 100% preference utilisation and ROO compliance; (c) ignores growth and trade diversion (the export response is in the Export Projection tab); (d) TRQ and X lines stay at MFN.</li>
     <li><b>Value shares:</b> “share of value duty-free” uses exports matched to tariff lines as the denominator.</li>
-    <li><b>PSR:</b> <code>Annex 3-B … .xlsx</code>, ${n.psr} rows; CN lines are mapped by their first 6 digits to the most specific HS range. One source typo is corrected (<code>315.81</code> → <code>7315.81</code>). ${n.um} lines are unmapped (headings ${n.umH}) and flagged “check manually”.</li>
+    <li><b>PSR:</b> Annex 3-B, ${n.psr} rows; CN lines are mapped by their first 6 digits to the most specific HS range. Two typos in the OJ text are read in sequence: <code>315.81</code> as 7315.81, and <code>8518.21-8418.29</code> as 8518.21-8518.29. ${n.um} lines (headings ${n.umH}) have no rule in Annex 3-B of the OJ text and are flagged “check manually”.</li>
+    <li><b>Non-tariff barriers:</b> EUDR, CBAM, anti-dumping/anti-subsidy and steel quota code lists were read from EUR-Lex on ${D.ntb ? ntDate(D.ntb.checked) : '–'} and matched to CN 2023. Codes marked “ex” in the regulations are counted in full, so values are upper bounds. Steel volumes use Eurostat quantities. The lists are not updated automatically.</li>
     <li><b>Important:</b> this dashboard is an analysis aid, not the legal text.</li></ol>
     <h2 style="margin-top:18px">How to update</h2><p class="small">Run <code>Dashboard\\_build\\update_dashboard.ps1</code> (needs Node.js). Add <code>-Eurostat</code> to re-download the latest export data from Eurostat before building.</p>`;
   useDir(_d);
@@ -1077,14 +1371,14 @@ function notesID() {
   const I = MODELS.id, Ls = I.L, n = { tot: nf(Ls.length, 0), rp: Ls.filter(l => l.num === null).length, trq: Ls.filter(l => l.trq).length, mop: Ls.filter(l => l.group === 'MOP').length, star: Ls.filter(l => l.mark).length,
     um: (I.TR ? I.TR.unmatched.length : 0), meta: esc(I.TR ? I.TR.meta : ''), y: I.LY, tot2: eur(I.TOT_LY), vt: eur(I.VTOT) };
   return LANG === 'id' ? `<h2 style="margin-top:22px">Sisi Indonesia (Akses ke ID)</h2><ol class="small" style="padding-left:18px;line-height:1.65">
-    <li><b>Tarif:</b> satu-satunya acuan adalah teks PDF <i>Chapter 2 - Appendix 2-A-2 - tariff schedule of INDONESIA</i> (474 halaman), diekstrak ke <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code>: ${n.tot} pos BTKI 2022, tarif dasar = MFN 1 Januari 2023.</li>
-    <li><b>Kategori:</b> A, B3, B5, B7, C, D memakai rumus yang sama dengan sisi EU. <i>B5_a</i> diperlakukan seperti “B5 50” di Annex 2-A (dipotong 50% sampai Tahun 4, 0% di Tahun 5). <i>MOP 50</i> (${n.mop} pos): tahun pengurangan 50% tidak tercantum di draf, jadi disimulasikan tetap tarif dasar. <i>TRQ-WI</i> (anggur, 1.985 t, 5%) dan <i>TRQ-SP</i> (spirits, 400 t, 5%) tidak disimulasikan. ${n.rp} pos bea spesifik (Rp) tidak ikut estimasi bea.</li>
+    <li><b>Tarif:</b> satu-satunya acuan adalah Appendix 2-A-2 di ${ntA(ojPart('Appendix 2-A-2'), 'OJ L, 2026/2586')}: ${n.tot} pos BTKI 2022, tarif dasar = MFN 1 Januari 2023.</li>
+    <li><b>Kategori:</b> A, B3, B5, B7, C, D memakai rumus yang sama dengan sisi EU. <i>B5 50</i> (1 pos): dipotong 50% sampai Tahun 4, 0% di Tahun 5. <i>MOP 50</i> (${n.mop} pos): tetap tarif dasar sampai Tahun 14, lalu dipotong 50% mulai 1 Januari Tahun 15. <i>TRQ-WI</i> (anggur, 1.985 t, 5%) dan <i>TRQ-SP</i> (spirits, 400 t, 5%) tidak disimulasikan. ${n.rp} pos bea spesifik (Rp) tidak ikut estimasi bea.</li>
     <li><b>Impor:</b> ekspor EU27 ke Indonesia dari Eurostat Comext DS-045409 (data cermin). ${n.meta}. Total ${n.y}: ${n.tot2}. Kode CN8 EU tidak sama dengan BTKI 8 digit, jadi nilai dijumlah per HS6 lalu dibagi rata ke pos BTKI dalam HS6 itu; angka per pos adalah perkiraan, angka per HS4, bab, dan total lebih andal. ${n.um} HS6 tidak punya padanan pos BTKI. Data cermin bisa berbeda dari data impor BPS (CIF/FOB, waktu pencatatan, negara asal).</li>
     <li><b>Estimasi bea:</b> nilai impor × tarif, dibandingkan dengan MFN. Ini potensi penerimaan bea masuk yang hilang, belum memperhitungkan fasilitas pembebasan bea yang sudah ada (mis. kawasan berikat, KITE, BMDTP) maupun perubahan volume impor.</li>
     <li><b>Tanda (*):</b> ${n.star} pos dikecualikan dari ketentuan lisensi impor paragraf 8–9 Annex 2-A.</li></ol>`
   : `<h2 style="margin-top:22px">Indonesian side (Access to Indonesia)</h2><ol class="small" style="padding-left:18px;line-height:1.65">
-    <li><b>Tariffs:</b> the sole reference is the PDF text <i>Chapter 2 - Appendix 2-A-2 - tariff schedule of INDONESIA</i> (474 pages), extracted to <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code>: ${n.tot} BTKI 2022 lines, base rate = MFN on 1 January 2023.</li>
-    <li><b>Categories:</b> A, B3, B5, B7, C, D use the same formula as the EU side. <i>B5_a</i> is treated like “B5 50” in Annex 2-A (cut by 50% until Year 4, 0% in Year 5). <i>MOP 50</i> (${n.mop} lines): the year of the 50% cut is blank in the draft, so it is simulated at the base rate. <i>TRQ-WI</i> (wine, 1,985 t, 5%) and <i>TRQ-SP</i> (spirits, 400 t, 5%) are not simulated. ${n.rp} specific-duty lines (Rp) are excluded from duty estimates.</li>
+    <li><b>Tariffs:</b> the sole reference is Appendix 2-A-2 in ${ntA(ojPart('Appendix 2-A-2'), 'OJ L, 2026/2586')}: ${n.tot} BTKI 2022 lines, base rate = MFN on 1 January 2023.</li>
+    <li><b>Categories:</b> A, B3, B5, B7, C, D use the same formula as the EU side. <i>B5 50</i> (1 line): cut by 50% until Year 4, 0% in Year 5. <i>MOP 50</i> (${n.mop} lines): stays at the base rate until Year 14, then cut by 50% from 1 January of Year 15. <i>TRQ-WI</i> (wine, 1,985 t, 5%) and <i>TRQ-SP</i> (spirits, 400 t, 5%) are not simulated. ${n.rp} specific-duty lines (Rp) are excluded from duty estimates.</li>
     <li><b>Imports:</b> EU27 exports to Indonesia from Eurostat Comext DS-045409 (mirror data). ${n.meta}. ${n.y} total: ${n.tot2}. EU CN8 codes differ from BTKI 8-digit codes, so values are summed per HS6 and split evenly across the BTKI lines in that HS6; per-line values are estimates, HS4, chapter and total figures are more reliable. ${n.um} HS6 codes have no BTKI line. Mirror data can differ from BPS import data (CIF/FOB, timing, origin).</li>
     <li><b>Duty estimates:</b> import value × rate, compared with MFN. This is potential forgone customs revenue, ignoring existing duty relief schemes (e.g. bonded zones, KITE, BMDTP) and volume changes.</li>
     <li><b>Asterisk (*):</b> ${n.star} lines are exempt from the import-licensing provisions in paragraphs 8–9 of Annex 2-A.</li></ol>`;
@@ -1348,41 +1642,47 @@ function renderPptTab() {
 }
 $('#pTopic').onchange = pptOutline; $('#pDir').onchange = () => { pptItems(); pptOutline(); }; $('#pGo').onclick = makePpt;
 /* ================= SUMBER ================= */
-const docRel = () => EC_TEXTS;
 const EUROSTAT_DB = 'https://ec.europa.eu/eurostat/web/international-trade-in-goods/database';
 const EUROSTAT_API = 'https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409';
 function srcItem(key) {
   const id = LANG === 'id', a = (href, txt) => href ? `<a href="${href}" target="_blank" rel="noopener">${txt}</a>` : txt;
   switch (key) {
-    case 'tariff': return (id ? 'Jadwal tarif EU: ' : 'EU tariff schedule: ') + a(docRel('Appendix 2-A-1'), 'IEU CEPA, Chapter 2, Appendix 2-A-1 (Tariff Schedule of the European Union)') +
-      (id ? '; diolah dari file <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code>, sheet <i>Tariff Schedule EU</i> (CN 2023, base rate, staging category).' : '; processed from <code>EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx</code>, sheet <i>Tariff Schedule EU</i> (CN 2023, base rate, staging category).');
-    case 'modality': return (id ? 'Modalitas staging & TRQ: ' : 'Staging modalities & TRQs: ') + a(docRel('Annex 2A'), 'IEU CEPA, Chapter 2, Annex 2-A (Elimination of Customs Duties)') +
-      (id ? '; bunyi modalitas dari sheet <i>Modality</i> di file Excel yang sama.' : '; modality wording from the <i>Modality</i> sheet of the same Excel file.');
-    case 'psr': return (id ? 'Aturan asal barang: ' : 'Rules of origin: ') + a(docRel('Rules of Origin'), 'IEU CEPA, Chapter 3 (Rules of Origin), Annex 3-B (Product-Specific Rules), Appendix 3-B-1 & 3-B-2') +
-      (id ? '; diolah dari file <code>Annex 3-B - Product-Specific Rules of Origin (EU-Indonesia CEPA).xlsx</code>.' : '; processed from <code>Annex 3-B - Product-Specific Rules of Origin (EU-Indonesia CEPA).xlsx</code>.');
+    case 'tariff': return (id ? 'Jadwal tarif EU: ' : 'EU tariff schedule: ') + a(ojPart('Appendix 2-A-1'), 'IEU CEPA, Appendix 2-A-1 (Tariff Schedule of the Union), ' + OJ_REF) +
+      (id ? ' (CN 2023, tarif dasar MFN 1 Januari 2023); data Excel sudah dicocokkan dengan teks ini.' : ' (CN 2023, base rate = MFN on 1 January 2023); the Excel data has been checked against this text.');
+    case 'modality': return (id ? 'Modalitas staging & TRQ: ' : 'Staging modalities & TRQs: ') + a(ojPart('Annex 2-A'), 'IEU CEPA, Annex 2-A (Elimination of Customs Duties), ' + OJ_REF) +
+      '.';
+    case 'psr': return (id ? 'Aturan asal barang: ' : 'Rules of origin: ') + a(ojPart('Annex 3-B'), 'IEU CEPA, Annex 3-B (Product-Specific Rules of Origin), Appendix 3-B-1 & 3-B-2, ' + OJ_REF) +
+      (id ? '; data Excel sudah dicocokkan dengan teks ini.' : '; the Excel data has been checked against this text.');
     case 'eurostat': return (id ? 'Data ekspor: ' : 'Export data: ') + a(EUROSTAT_DB, 'Eurostat, International trade in goods database (Comext)') +
       `, dataset ${a(EUROSTAT_API, 'DS-045409 “EU trade since 1988 by HS2-4-6 and CN8”')}; ` +
       (id ? `reporter EU27_2020, partner Indonesia (ID), arus impor, nilai dalam EUR, tahun ${YEARS.join(', ')}` : `reporter EU27_2020, partner Indonesia (ID), import flow, EUR values, years ${YEARS.join(', ')}`) +
       (TR && TR.meta ? ' (' + esc(TR.meta.replace('Eurostat Comext DS-045409, ', '')) + ').' : '.');
-    case 'tariffID': return (id ? 'Jadwal tarif Indonesia: ' : 'Indonesian tariff schedule: ') + a(docRel('Appendix 2-A-2'), 'IEU CEPA, Chapter 2, Appendix 2-A-2 (Tariff Schedule of Indonesia)') +
-      (id ? '; diekstrak dari teks PDF ke <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code> (BTKI 2022, tarif dasar MFN 1 Januari 2023).' : '; extracted from the PDF text into <code>ID_Tariff_Schedule_Chapter_2_Appendix_2-A-2.xlsx</code> (BTKI 2022, base rate = MFN on 1 January 2023).');
+    case 'tariffID': return (id ? 'Jadwal tarif Indonesia: ' : 'Indonesian tariff schedule: ') + a(ojPart('Appendix 2-A-2'), 'IEU CEPA, Appendix 2-A-2 (Tariff Schedule of Indonesia), ' + OJ_REF) +
+      (id ? ' (BTKI 2022, tarif dasar MFN 1 Januari 2023); data Excel sudah dicocokkan dengan teks ini.' : ' (BTKI 2022, base rate = MFN on 1 January 2023); the Excel data has been checked against this text.');
     case 'eurostatID': return (id ? 'Data impor: ' : 'Import data: ') + a(EUROSTAT_DB, 'Eurostat, International trade in goods database (Comext)') + `, dataset ${a(EUROSTAT_API, 'DS-045409')}; ` +
       (id ? 'ekspor EU27 ke Indonesia (data cermin, flow 2), nilai EUR, dijumlah per HS6 lalu dibagi rata ke pos BTKI dalam HS6 yang sama.' : 'EU27 exports to Indonesia (mirror data, flow 2), EUR values, summed per HS6 and split evenly across the BTKI lines in that HS6.');
-    case 'texts': return (id ? 'Teks perjanjian: ' : 'Agreement texts: ') + a(EC_TEXTS, 'European Commission, DG Trade: EU-Indonesia agreements, Text of the agreements') + (id ? ' (teks IEU CEPA dan Investment Protection Agreement).' : ' (IEU CEPA and Investment Protection Agreement texts).');
+    case 'texts': return (id ? 'Teks perjanjian: ' : 'Agreement texts: ') + a(OJ_ELI, 'EUR-Lex, IEU CEPA, OJ L, 2026/2586, 23.12.2026') + (id ? ' (ditandatangani di Brussels, 21 November 2026); ' : ' (signed in Brussels, 21 November 2026); ') + a(IPA_ELI, 'EUR-Lex, Investment Protection Agreement, OJ L, 2026/2588, 23.12.2026') + '.';
+    case 'gsp': return (id ? 'Tarif GSP: ' : 'GSP rates: ') + a('https://eur-lex.europa.eu/eli/reg/2012/978/oj', 'Regulation (EU) No 978/2012, Art. 7 & Annex V') + (id ? '; pemanfaatan dan seksi yang graduasi: ' : '; utilisation and graduated sections: ') + a('https://gsphub.eu/country-info/Indonesia', 'GSP Hub, Indonesia') + (id ? ' (data 2024, dari matriks GSP internal); akhir GSP Indonesia: ' : ' (2024 data, from an internal GSP matrix); end of GSP for Indonesia: ') + a('https://trade.ec.europa.eu/access-to-markets/en/news/eus-renewed-gsp-scheme-key-updates-2027', 'European Commission, Access2Markets') + '.';
+    case 'elast': return (id ? 'Elastisitas: ' : 'Elasticities: ') + a('https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=35', 'CEPII, ProTEE 0.1') + (id ? ' (lisensi Etalab 2.0); ' : ' (Etalab 2.0 licence); ') + a('https://doi.org/10.1016/j.jinteco.2022.103593', 'Fontagné, Guimbard & Orefice (2022)') + '; ' + a('https://doi.org/10.1257/aer.20210225', 'Boehm, Levchenko & Pandalai-Nayar (2023)') + '; ' + a('https://www.cepii.fr/PDF_PUB/wp/2013/wp2013-27.pdf', 'Head & Mayer (2014)') + '.';
+    case 'ntb': return (id ? 'Aturan non-tarif (dibaca di EUR-Lex, ' : 'Non-tariff rules (read on EUR-Lex, ') + ntDate(D.ntb.checked) + '): ' + a(NT_URL.eudr, 'EUDR, Reg. (EU) 2023/1115') + '; ' + a(NT_URL.cbam, 'CBAM, Reg. (EU) 2023/956') + '; ' + (id ? 'kuota baja, ' : 'steel quota, ') + a(NT_URL.sq, 'Reg. (EU) 2026/1384') + (id ? ' dan ' : ' and ') + a(NT_URL.sqd, '2026/2819') + (id ? '; regulasi antidumping/antisubsidi ditautkan di tabelnya.' : '; anti-dumping/anti-subsidy regulations are linked in the table.');
+    case 'claim': return (id ? 'Klaim tarif: ' : 'Tariff claim: ') + a(ojPart('Chapter 3'), (id ? 'IEU CEPA, Bab 3 dan Annex 3-C, ' : 'IEU CEPA, Chapter 3 and Annex 3-C, ') + OJ_REF) + '; ' + a(NT_URL.start, id ? 'pemberitahuan penerapan sementara, OJ L 2026/2868' : 'notice of provisional application, OJ L 2026/2868') + '.';
+    case 'smart': return (id ? 'Metode: ' : 'Method: ') + a('https://wits.worldbank.org/data/public/SMARTMethodology.pdf', 'Laird & Yeats (1986), The UNCTAD Trade Policy Simulation Model, UNCTAD Discussion Paper 19') + '.';
     case 'calc': return id ? 'Angka turunan (jalur penurunan tarif per tahun, persentase bebas bea, estimasi bea masuk & penghematan, pemetaan CN8 ke PSR): <b>olahan dashboard</b> dari sumber di atas; metode dan batasannya ada di tab Catatan Metodologi.'
       : 'Derived figures (yearly tariff paths, duty-free shares, duty and savings estimates, CN8-to-PSR mapping): <b>dashboard calculations</b> from the sources above; method and limitations in the Methodology tab.';
   }
 }
-const SRC_BY_TAB = { ringkasan: ['tariff', 'modality', 'eurostat', 'calc'], cari: ['tariff', 'modality', 'psr', 'eurostat', 'calc'], simulasi: ['tariff', 'modality', 'eurostat', 'calc'],
+const SRC_BY_TAB = { ringkasan: ['tariff', 'modality', 'eurostat', 'calc'], cari: ['tariff', 'modality', 'psr', 'eurostat', ...(D.ntb ? ['ntb'] : []), 'calc'], simulasi: ['tariff', 'modality', 'eurostat', 'calc'], proyeksi: ['tariff', 'modality', 'eurostat', 'gsp', 'elast', 'smart', 'calc'], nontarif: ['eurostat', 'ntb', 'claim', 'tariff', 'modality', 'calc'],
   unggulan: ['tariff', 'eurostat', 'psr', 'calc'], home: ['tariff', 'tariffID', 'psr', 'eurostat', 'eurostatID', 'texts', 'calc'], exec: ['tariff', 'tariffID', 'eurostat', 'eurostatID', 'calc'], ppt: ['calc'], roo: ['psr', 'eurostat', 'calc'], teks: ['texts'], catatan: ['tariff', 'modality', 'psr', 'eurostat', 'texts', 'calc'] };
 let curTab = 'ringkasan';
 const SHORT = {
-  tariff: () => DIR === 'id' ? 'IEU CEPA Appendix 2-A-2' : 'IEU CEPA Appendix 2-A-1', both: () => 'IEU CEPA Appendix 2-A-1 & 2-A-2', modality: () => LANG === 'id' ? 'IEU CEPA Annex 2-A (modalitas)' : 'IEU CEPA Annex 2-A (modalities)',
-  psr: () => 'IEU CEPA Annex 3-B', ch3: () => LANG === 'id' ? 'IEU CEPA Bab 3 & Annex 3-A' : 'IEU CEPA Chapter 3 & Annex 3-A',
-  eurostat: () => 'Eurostat Comext DS-045409 (' + (YEARS.length > 1 ? YEARS[0] + '–' + LY : LY) + ')', texts: () => LANG === 'id' ? 'Teks resmi IEU CEPA (PDF)' : 'Official IEU CEPA texts (PDF)',
+  tariff: () => (DIR === 'id' ? 'IEU CEPA Appendix 2-A-2' : 'IEU CEPA Appendix 2-A-1') + ' (OJ L 2026/2586)', both: () => 'IEU CEPA Appendix 2-A-1 & 2-A-2 (OJ L 2026/2586)', modality: () => LANG === 'id' ? 'IEU CEPA Annex 2-A (modalitas)' : 'IEU CEPA Annex 2-A (modalities)',
+  psr: () => 'IEU CEPA Annex 3-B (OJ L 2026/2586)', ch3: () => LANG === 'id' ? 'IEU CEPA Bab 3 & Annex 3-A' : 'IEU CEPA Chapter 3 & Annex 3-A',
+  eurostat: () => 'Eurostat Comext DS-045409 (' + (YEARS.length > 1 ? YEARS[0] + '–' + LY : LY) + ')', texts: () => LANG === 'id' ? 'EUR-Lex, OJ L 2026/2586 (IEU CEPA) dan 2026/2588 (IPA)' : 'EUR-Lex, OJ L 2026/2586 (IEU CEPA) and 2026/2588 (IPA)',
+  gsp: () => 'Reg. (EU) 978/2012; GSP Hub', elast: () => 'CEPII ProTEE 0.1; Boehm et al. 2023; Head & Mayer 2014', smart: () => 'Laird & Yeats 1986', ntb: () => 'EUR-Lex (' + ntDate(D.ntb.checked) + ')', claim: () => LANG === 'id' ? 'IEU CEPA Bab 3 & Annex 3-C (OJ L 2026/2586)' : 'IEU CEPA Chapter 3 & Annex 3-C (OJ L 2026/2586)',
   calc: () => LANG === 'id' ? 'olahan dashboard' : 'dashboard calculations' };
-const BLOCK_SRC = { '#kpis': 'eurostat,tariff,calc', '#xKpis': 'eurostat,both,calc', '#xAccess': 'both,eurostat,calc', '#xTrend': 'eurostat', '#xKey': 'both,eurostat,calc', '#xCmp': 'both,modality,eurostat,calc', '#xTopEU': 'eurostat,both', '#xTopID': 'eurostat,both', '#impactTbl': 'tariff,modality,eurostat,calc', '#stagingChart': 'tariff,modality,eurostat', '#heat': 'tariff,eurostat,psr', '#topProd': 'eurostat,tariff,calc', '#topCh': 'eurostat,tariff,psr',
+const BLOCK_SRC = { ...(D.ntb ? { '#ntKpis': 'eurostat,ntb,calc', '#ntSec': 'eurostat,ntb,calc', '#ntSteel': 'eurostat,ntb,calc', '#ntTd': 'eurostat,ntb,tariff,calc', '#ntGuide': 'claim', '#ntCal': 'ntb', '#ntLinks': 'ntb' } : {}), '#kpis': 'eurostat,tariff,calc', '#xKpis': 'eurostat,both,calc', '#xAccess': 'both,eurostat,calc', '#xTrend': 'eurostat', '#xKey': 'both,eurostat,calc', '#xCmp': 'both,modality,eurostat,calc', '#xTopEU': 'eurostat,both', '#xTopID': 'eurostat,both', '#impactTbl': 'tariff,modality,eurostat,calc', '#stagingChart': 'tariff,modality,eurostat', '#heat': 'tariff,eurostat,psr', '#topProd': 'eurostat,tariff,calc', '#topCh': 'eurostat,tariff,psr',
   '#resTable': 'tariff,modality,eurostat,psr,calc', '#simKpis': 'tariff,modality,eurostat,calc', '#lineFree': 'tariff,modality,eurostat,calc', '#lineDuty': 'tariff,eurostat,calc', '#secTable': 'tariff,eurostat,psr,calc',
+  '#prKpis': 'eurostat,tariff,gsp,elast,calc', '#prChart': 'eurostat,tariff,gsp,elast,smart,calc', '#prScen': 'elast,eurostat,tariff,gsp,calc', '#prTop': 'eurostat,tariff,gsp,elast,calc',
   '#cards': 'tariff,eurostat,psr,calc', '#rooKpis': 'psr,tariff,eurostat,calc', '#psrTable': 'psr,eurostat', '#gloss': 'ch3', '#quotaTable': 'psr', '#docTable': 'texts', '#metodologi': 'tariff,modality,psr,eurostat,calc' };
 function renderSrcLines() {
   Object.entries(BLOCK_SRC).forEach(([sel, keys]) => {
@@ -1403,6 +1703,8 @@ function renderSources(name) {
 function renderAll() {
   renderRingkasan(); renderCards(); runSearch();
   if ($('#tab-simulasi').classList.contains('active')) renderSim();
+  if ($('#tab-proyeksi').classList.contains('active') && DIR === 'eu') renderProj();
+  if ($('#tab-nontarif').classList.contains('active') && DIR === 'eu') renderNtb();
   if ($('#tab-exec') && $('#tab-exec').classList.contains('active')) renderExec();
 }
 setLang(LANG);

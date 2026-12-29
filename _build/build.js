@@ -1,10 +1,10 @@
 // Build: CSV (exported from the IEU CEPA Excel files) -> data -> single self-contained HTML
-// Usage: node build.js <folder Excel sumber> <template.html> <out.html> [folder PDF = FULL TEXT IEU CEPA, opsional]
+// Usage: node build.js <folder Excel sumber> <template.html> <out.html>
 // Membaca .xlsx langsung (tanpa Excel).
 const fs = require('fs'), path = require('path');
 const { readXlsx } = require('./xlsxlib.js');
-const [docsRoot, tplFile, outFile, pdfArg] = process.argv.slice(2);
-const pdfRoot = pdfArg || docsRoot;   // PDF hanya dipakai untuk memperbarui data/docs.json
+const OJ = require('./official_oj.js'), ojLog = [];   // koreksi ke teks resmi OJ L, 2026/2586
+const [docsRoot, tplFile, outFile] = process.argv.slice(2);
 const TARIFF_XLSX = 'EU_Tariff_Schedule_Chapter_2_Appendix_2-A-1.xlsx';
 const PSR_XLSX = 'Annex 3-B - Product-Specific Rules of Origin (EU-Indonesia CEPA).xlsx';
 const wbT = readXlsx(path.join(docsRoot, TARIFF_XLSX)), wbP = readXlsx(path.join(docsRoot, PSR_XLSX));
@@ -26,8 +26,10 @@ const lines = tariffRows.map(r => {
   return [r[0].trim(), (r[1] || '').replace(/\s+/g, ' ').trim(), base, stg];
 });
 
+const ojN = { eu: OJ.applyEU(lines, modality, ojLog) };
+
 // ---------- PSR (Annex 3-B) ----------
-const psrRaw = R('s4.csv').slice(4).filter(r => r[0] || r[5] || r[6]);
+const [psrRaw, ojPsr] = OJ.applyPsr(R('s4.csv').slice(4).filter(r => r[0] || r[5] || r[6]), ojLog); ojN.psr = ojPsr;
 const norm = s => (s || '').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
 function codeToBounds(c) { // returns [lo,hi] as 6-digit ints
   const d = c.replace(/[\s.]/g, '');
@@ -36,7 +38,8 @@ function codeToBounds(c) { // returns [lo,hi] as 6-digit ints
   if (/^\d{6}$/.test(d)) return [+d, +d];                          // subheading
   return null;
 }
-const HS_FIX = { '315.81- 7326.90': '7315.81-7326.90' }; // typo in source Excel (missing leading 7)
+// Salah ketik yang juga ada di teks OJ L, 2026/2586: teksnya ditampilkan apa adanya, hanya pemetaan ke kode HS yang dibetulkan.
+const HS_FIX = { '315.81- 7326.90': '7315.81-7326.90', '8518.21- 8418.29': '8518.21-8518.29' };
 function parseHS(s) {
   s = norm(HS_FIX[norm(s)] || s);
   const m = s.match(/^(\d[\d.]*)(?:\s*-\s*(\d[\d.]*)|\s+(\d[\d.]*))?\s*(?:-\s*)?(.*)$/);
@@ -93,30 +96,6 @@ const psrIdx = mapPsr(lines, true);
 const quota = R('s5.csv').slice(3).filter(r => r[0]).map(r => r.map(norm));
 const cumul = R('s6.csv').slice(3).filter(r => r[0]).map(r => r.map(norm));
 
-// ---------- Agreement documents ----------
-const docs = [];
-function walk(dir, group) {
-  if (!fs.existsSync(dir)) return;
-  for (const f of fs.readdirSync(dir)) {
-    const full = path.join(dir, f);
-    if (fs.statSync(full).isDirectory()) continue;
-    if (!/\.pdf$/i.test(f)) continue;
-    docs.push({ group, file: f });
-  }
-}
-walk(path.join(pdfRoot, 'Chapter and Annexes'), 'CEPA');
-walk(pdfRoot, 'Protokol');
-walk(path.join(pdfRoot, 'Text Investment Protection Agreement'), 'IPA');
-// Daftar dokumen disimpan ke data/docs.json, supaya build tetap jalan tanpa PDF (mis. dari clone GitHub).
-const DOCS_JSON = path.join(__dirname, 'data', 'docs.json');
-if (docs.length) {
-  docs.sort((x, y) => x.group.localeCompare(y.group) || x.file.localeCompare(y.file));
-  fs.writeFileSync(DOCS_JSON, JSON.stringify(docs.map(d => ({ group: d.group, file: d.file })), null, 1));
-} else if (fs.existsSync(DOCS_JSON)) {
-  docs.push(...JSON.parse(fs.readFileSync(DOCS_JSON, 'utf8')));
-  console.log('(PDF tidak ditemukan: daftar dokumen diambil dari data/docs.json)');
-} else console.log('(PDF dan data/docs.json tidak ada: daftar dokumen di tab Teks akan kosong)');
-
 // ---------- Eurostat trade (impor EU27 dari Indonesia, per CN8) ----------
 const TRADE_CSV = path.join(__dirname, 'data', 'eurostat_ID_to_EU27_cn8.csv');
 let trade = null;
@@ -142,6 +121,7 @@ if (fs.existsSync(ID_XLSX)) {
     .map(r => [String(r[2]).trim(), (r[3] || '').replace(/\s+/g, ' ').trim(), (r[4] || '').trim(), (r[6] || '').trim(), (r[7] || '').trim()]);
   const modalityID = {};
   sheet(wbI, 'Modality', 1).slice(1).forEach(r => { if (r[0]) modalityID[r[0].trim()] = [(r[2] || '').trim(), (r[3] || '').trim()]; });
+  ojN.id = OJ.applyID(linesID, modalityID, ojLog);
   const psrIdxID = mapPsr(linesID);
   let tradeID = null;
   const TCSV = path.join(__dirname, 'data', 'eurostat_EU27_to_ID_cn8.csv');
@@ -167,7 +147,14 @@ if (fs.existsSync(ID_XLSX)) {
   idSide = { lines: linesID, psrIdx: psrIdxID, modality: modalityID, trade: tradeID };
   console.log('ID lines', linesID.length, 'mapped psr', psrIdxID.filter(x => x.length).length);
 } else console.log('(tidak ada ' + path.basename(ID_XLSX) + ')');
-const DATA = { id: idSide, built: new Date().toISOString().slice(0, 10), lines, psrIdx, psr, modality, quota, cumul, docs, trade };
+// ---------- Proyeksi ekspor: tarif GSP + elastisitas ----------
+const proj = require('./proj.js')(path.join(__dirname, 'data'), lines, trade && trade.byLine);
+console.log(proj ? 'proj lines ' + Object.keys(proj.row).length + ' cap ' + proj.cap + ' capped ' + proj.nCap : '(data proyeksi tidak lengkap: tab Proyeksi Ekspor tidak aktif)');
+// ---------- Hambatan non-tarif EU: EUDR, CBAM, antidumping, kuota baja ----------
+const ntb = require('./ntb.js')(path.join(__dirname, 'data'), lines);
+if (ntb) { console.log('ntb lines', Object.keys(ntb.row).length, '| kode tanpa padanan CN 2023:', ntb.miss.join(' ') || '-'); delete ntb.miss; } else console.log('(data/ntb.json tidak ada: tab Hambatan Non-Tarif tidak aktif)');
+console.log('koreksi ke teks OJ:', JSON.stringify(ojN), ojLog.length ? 'DILEWATI: ' + ojLog.join('; ') : '');
+const DATA = { oj: { ...OJ.META, toc: OJ.TOC }, proj, ntb, id: idSide, built: new Date().toISOString().slice(0, 10), lines, psrIdx, psr, modality, quota, cumul, trade };
 const json = JSON.stringify(DATA).replace(/</g, '\\u003c');
 const tpl = fs.readFileSync(tplFile, 'utf8');
 const PPTX_LIB = path.join(__dirname, 'vendor', 'pptxgen.bundle.js');
@@ -175,7 +162,7 @@ const lib = fs.existsSync(PPTX_LIB) ? fs.readFileSync(PPTX_LIB, 'utf8').replace(
 if (!lib) console.log('(PptxGenJS tidak ada di _build/vendor: menu Generate PPT tidak aktif)');
 fs.writeFileSync(outFile, tpl.replace('/*__PPTXGEN__*/', () => lib).replace('/*__DATA__*/null', () => json));
 
-console.log('lines', lines.length, 'psr', psr.length, 'mapped', mapped, 'unmapped', lines.length - mapped, 'docs', docs.length, 'out KB', Math.round(fs.statSync(outFile).size / 1024));
+console.log('lines', lines.length, 'psr', psr.length, 'mapped', mapped, 'unmapped', lines.length - mapped, 'out KB', Math.round(fs.statSync(outFile).size / 1024));
 console.log('stagings', JSON.stringify(lines.reduce((a, l) => (a[l[3]] = (a[l[3]] || 0) + 1, a), {})));
 console.log('unparsed/odd PSR:', JSON.stringify(unparsed.slice(0, 40)));
 const um = lines.filter((l, i) => !psrIdx[i].length); console.log('unmapped chapters', JSON.stringify([...new Set(um.map(l => l[0].slice(0, 4)))].slice(0, 40)));
