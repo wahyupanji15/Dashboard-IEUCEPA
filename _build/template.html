@@ -323,6 +323,7 @@ footer .disc { margin-top: 10px; font-style: italic; }
     </div>
     <p class="desc" id="prElNote" style="margin:0"></p>
   </div>
+  <div class="card"><div id="prElast"></div></div>
   <div class="kpis" id="prKpis"></div>
   <div class="card"><h2 data-i="x_prChart"></h2><p class="desc" id="prChartDesc"></p><div id="prChart"></div></div>
   <div class="card"><h2 data-i="x_prScen"></h2><p class="desc" id="prScenDesc"></p><div class="tablewrap" style="max-height:none"><table id="prScen"></table></div></div>
@@ -1200,6 +1201,7 @@ function renderProj() {
   $('#prElNote').innerHTML = { low: id ? '<b>Rendah, ε = 2 untuk semua produk.</b> Estimasi jangka panjang Boehm, Levchenko & Pandalai-Nayar (2023) dari perubahan tarif MFN; penyesuaian penuh butuh 7–10 tahun.' : '<b>Low, ε = 2 for all products.</b> Long-run estimate of Boehm, Levchenko & Pandalai-Nayar (2023) from MFN tariff changes; full adjustment takes 7–10 years.',
     mid: id ? '<b>Tengah, ε = 5,03 untuk semua produk.</b> Median meta-analisis Head & Mayer (2014), estimasi gravity struktural berbasis tarif.' : '<b>Mid, ε = 5.03 for all products.</b> Median of the Head & Mayer (2014) meta-analysis, tariff-based structural gravity estimates.',
     high: id ? `<b>Per produk HS6 dari CEPII ProTEE</b> (Fontagné, Guimbard & Orefice 2022), median ${nf(D.proj.median)}. Dibatasi maksimum ${nf(D.proj.cap)} (persentil ke-90) supaya nilai ekstrem tidak mendominasi.` : `<b>Per HS6 product from CEPII ProTEE</b> (Fontagné, Guimbard & Orefice 2022), median ${nf(D.proj.median)}. Capped at ${nf(D.proj.cap)} (90th percentile) so extreme values do not dominate.` }[PR.e];
+  renderElast();
   const T = prTot(PR.year, PR.e, use, PR.start), pct = v => sgn(100 * (v / base - 1)) + '%';
   $('#prKpis').innerHTML = kpiHtml([
     [eur(T.ce), id ? `ekspor ${PR.year} dengan CEPA` : `${PR.year} exports with CEPA`, `<b>${pct(T.ce)}</b> (${sEur(T.ce - base)}) ${id ? 'dibanding ekspor' : 'against exports in'} ${ly}`],
@@ -1225,6 +1227,19 @@ function renderProj() {
     rows.map((r, i) => `<tr class="click" data-k="${r.k}"><td class="muted">${i + 1}</td><td class="code">${r.k}</td><td class="small">${esc(prDesc(r.top))}</td><td class="num">${eur(r.v)}</td><td class="num">${r1(r.mfn)}</td><td class="num">${r1(r.t0)}</td><td class="num">${r1(r.tc)}</td><td class="num">${nf(r.e, 1)}</td><td class="num">${sEur(r.dNo)}</td><td class="num">${sEur(r.d25)}</td><td class="num"><b>${sEur(r.gain)}</b></td></tr>`).join('') + '</tbody>';
   $('#prTop').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S_sortValue(); gotoSearch({ q: tr.dataset.k }); });
   renderProjMethod(use);
+}
+// Keterangan umum elastisitas: arti, cara membaca, penggunaan.
+function renderElast() {
+  const id = LANG === 'id', up = e => nf(100 * (Math.pow(1.1, e) - 1), 0) + '%';   // contoh: tarif 10% menjadi 0%
+  const col = (h, x) => `<div><h2 style="font-size:14px;margin:0 0 6px">${h}</h2>${x}</div>`, ul = a => `<ul class="small" style="padding-left:18px;margin:0;line-height:1.65">${a.map(z => `<li>${z}</li>`).join('')}</ul>`;
+  $('#prElast').innerHTML = `<h2>${id ? 'Memahami elastisitas (ε)' : 'Understanding elasticity (ε)'}</h2><p class="desc">${id ? 'Elastisitas menentukan seberapa besar perubahan ekspor yang dihitung dari perubahan tarif.' : 'Elasticity determines how large a change in exports is calculated from a change in tariffs.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:18px 28px">` + (id ?
+    col('Apa artinya', ul(['Elastisitas menunjukkan seberapa kuat nilai ekspor bereaksi ketika harga setelah bea masuk berubah.', 'Reaksi itu mencakup tambahan permintaan di EU dan perpindahan pembelian dari negara pemasok lain ke Indonesia.', 'Nilainya berasal dari estimasi penelitian, bukan data yang diamati langsung. Karena itu tersedia tiga skenario.'])) +
+    col('Cara membaca', ul(['<b>ε = 2</b>: harga setelah bea turun 1%, ekspor naik sekitar 2%. Kalau harga naik, ekspor turun.', 'Makin besar ε, makin peka ekspor terhadap perubahan tarif.', `Contoh: tarif turun dari 10% ke 0%. Ekspor naik ${up(2)} dengan ε = 2, dan ${up(5.03)} dengan ε = ${nf(5.03, 2)}.`])) +
+    col('Penggunaan', ul(['<b>Tengah</b>: gambaran total ekspor. Sebutkan juga rentang ketiga skenario.', '<b>Per produk</b>: membahas atau membandingkan produk, dengan skenario Rendah sebagai pembanding.', '<b>Rendah</b>: perencanaan atau target yang konservatif.', 'Pakai satu skenario yang sama dalam satu tabel atau peringkat.'])) :
+    col('What it means', ul(['Elasticity shows how strongly export value reacts when the price after import duty changes.', 'The reaction covers both extra demand in the EU and purchases switching from other supplier countries to Indonesia.', 'Its value is estimated in research, not observed directly. That is why three scenarios are provided.'])) +
+    col('How to read it', ul(['<b>ε = 2</b>: when the price after duty falls by 1%, exports rise by about 2%. If the price rises, exports fall.', 'The larger ε is, the more sensitive exports are to tariff changes.', `Example: a tariff falls from 10% to 0%. Exports rise by ${up(2)} with ε = 2, and by ${up(5.03)} with ε = ${nf(5.03, 2)}.`])) +
+    col('How to use it', ul(['<b>Mid</b>: the overall export picture. Quote the range of all three scenarios as well.', '<b>Per product</b>: discussing or comparing products, with the Low scenario as a cross-check.', '<b>Low</b>: conservative planning or targets.', 'Use the same scenario throughout one table or ranking.']))) +
+    `</div><p class="small muted" style="margin:14px 0 0">${id ? 'Hasilnya adalah dampak jangka panjang dari tarif saja. Penyesuaian penuh butuh beberapa tahun, dan hambatan non-tarif serta kapasitas produksi belum dihitung.' : 'Results show the long-run effect of tariffs only. Full adjustment takes several years, and non-tariff barriers and production capacity are not included.'}</p>`;
 }
 const prDesc = l => { const d = /^[A-Za-z]/.test(l.desc) ? l.desc : (chName[l.ch] || l.desc); return d.length > 80 ? d.slice(0, 80) + '…' : d; };
 function S_sortValue() { S.sort = 'value'; $('#fSort').value = 'value'; }
@@ -1721,7 +1736,7 @@ const SHORT = {
   calc: () => LANG === 'id' ? 'olahan dashboard' : 'dashboard calculations' };
 const BLOCK_SRC = { ...(D.ntb ? { '#ntKpis': 'eurostat,ntb,calc', '#ntSec': 'eurostat,ntb,calc', '#ntSteel': 'eurostat,ntb,calc', '#ntTd': 'eurostat,ntb,tariff,calc', '#ntGuide': 'claim', '#ntCal': 'ntb', '#ntLinks': 'ntb' } : {}), '#kpis': 'eurostat,tariff,calc', '#xKpis': 'eurostat,both,calc', '#xAccess': 'both,eurostat,calc', '#xTrend': 'eurostat', '#xKey': 'both,eurostat,calc', '#xCmp': 'both,modality,eurostat,calc', '#xTopEU': 'eurostat,both', '#xTopID': 'eurostat,both', '#impactTbl': 'tariff,modality,eurostat,calc', '#stagingChart': 'tariff,modality,eurostat', '#heat': 'tariff,eurostat,psr', '#topProd': 'eurostat,tariff,calc', '#topCh': 'eurostat,tariff,psr',
   '#resTable': 'tariff,modality,eurostat,psr,calc', '#simKpis': 'tariff,modality,eurostat,calc', '#lineFree': 'tariff,modality,eurostat,calc', '#lineDuty': 'tariff,eurostat,calc', '#secTable': 'tariff,eurostat,psr,calc',
-  '#prKpis': 'eurostat,tariff,gsp,elast,calc', '#prChart': 'eurostat,tariff,gsp,elast,smart,calc', '#prScen': 'elast,eurostat,tariff,gsp,calc', '#prTop': 'eurostat,tariff,gsp,elast,calc',
+  '#prElast': 'elast,calc', '#prKpis': 'eurostat,tariff,gsp,elast,calc', '#prChart': 'eurostat,tariff,gsp,elast,smart,calc', '#prScen': 'elast,eurostat,tariff,gsp,calc', '#prTop': 'eurostat,tariff,gsp,elast,calc',
   '#cards': 'tariff,eurostat,psr,calc', '#rooKpis': 'psr,tariff,eurostat,calc', '#psrTable': 'psr,eurostat', '#gloss': 'ch3', '#quotaTable': 'psr', '#docTable': 'texts', '#metodologi': 'tariff,modality,psr,eurostat,calc' };
 function renderSrcLines() {
   Object.entries(BLOCK_SRC).forEach(([sel, keys]) => {
