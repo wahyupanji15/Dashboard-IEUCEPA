@@ -260,7 +260,7 @@ footer .disc { margin-top: 10px; font-style: italic; }
       <div class="legend" id="heatLegend"></div>
     </div>
   </div>
-  <div class="card"><div class="chead"><div><h2 data-i="topTitle"></h2><p class="desc" data-i="topDesc"></p></div><div class="seg inner" id="topMode"><button data-m="cn8" class="on" data-i="perCN8"></button><button data-m="hs4" data-i="perHS4"></button></div></div><div class="tablewrap" style="max-height:520px"><table id="topProd"></table></div></div>
+  <div class="card"><div class="chead"><div><h2 data-i="topTitle"></h2><p class="desc" data-i="topDesc"></p></div><div class="seg inner" id="topMode"><button data-m="cn8" class="on" data-i="perCN8"></button><button data-m="hs4" data-i="perHS4"></button><button data-m="hs2" data-i="perHS2"></button></div></div><div class="tablewrap" style="max-height:520px"><table id="topProd"></table></div></div>
   <div class="card"><h2 data-i="chTitle"></h2><p class="desc" data-i="chDesc"></p><div class="tablewrap" style="max-height:440px"><table id="topCh"></table></div></div>
 </section>
 
@@ -390,7 +390,7 @@ const I18N = {
   dataAsOf: 'Data dibangun', stgTitle: 'Kategori staging', stgDesc: 'Sebaran nilai ekspor atau jumlah pos per kategori penghapusan bea. Kategori (EP) digabung ke induknya; varian TRQ digabung.',
   byLines: 'Jumlah pos', byValue: 'Nilai ekspor', heatTitle: 'Peta 97 bab HS', heatDesc: 'Klik satu bab untuk membuka pos-posnya; arahkan kursor untuk detail.',
   mExp: 'Nilai ekspor {y} (skala akar)', mPend: 'Jumlah pos yang belum bebas bea di T+0', mFree: '% pos bebas bea di T+0', mMfn: 'Rata-rata MFN ad valorem (%)',
-  noLines: 'kotak putus-putus: tidak ada pos', topTitle: '20 produk ekspor terbesar ke EU', topDesc: 'Nilai impor EU dari Indonesia tahun {y}, per pos CN8 atau dijumlah per HS4 (4 digit). Klik baris untuk detail.', perCN8: 'Per CN8', perHS4: 'Per HS4', thHs4: 'HS4', thVf0: 'Nilai bebas T+0', thStgs: 'Kategori', thTopLine: 'Pos CN8 terbesar',
+  noLines: 'kotak putus-putus: tidak ada pos', topTitle: '20 produk ekspor terbesar ke EU', topDesc: 'Nilai impor EU dari Indonesia tahun {y}, per pos CN8 atau dijumlah per HS4 (4 digit) dan HS2 (bab). Klik baris untuk detail.', perCN8: 'Per CN8', perHS4: 'Per HS4', perHS2: 'Per HS2', thHs4: 'HS4', thHs2: 'HS2', thShare: 'Pangsa', thVf0: 'Nilai bebas T+0', thStgs: 'Kategori', thTopLine: 'Pos CN8 terbesar',
   chTitle: 'Bab dengan nilai ekspor terbesar yang belum langsung bebas bea', chDesc: 'Nilai ekspor {y} pada pos yang belum 0% saat perjanjian berlaku (B3–D, TRQ, X).',
   srchTitle: 'Cari pos tarif', srchDesc: 'Ketik kode HS/CN (mis. 1511 atau 0306 1604) atau kata kunci Indonesia/Inggris (mis. udang, coffee, sepatu kulit). Klik baris untuk detail.',
   srchPh: 'Kode HS atau kata kunci…', allStg: 'Semua kategori', allCh: 'Semua bab', sortVal: 'Urut: nilai ekspor ↓', sortCode: 'Urut: kode HS ↑', onlyPending: 'Hanya yang belum 0% saat berlaku',
@@ -438,7 +438,7 @@ const I18N = {
   dataAsOf: 'Built', stgTitle: 'Staging categories', stgDesc: 'Export value or tariff lines by duty-elimination category. (EP) categories are merged into their parent; TRQ variants are combined.',
   byLines: 'Tariff lines', byValue: 'Export value', heatTitle: 'Map of the 97 HS chapters', heatDesc: 'Click a chapter to open its lines; hover for details.',
   mExp: 'Export value {y} (square-root scale)', mPend: 'Lines not duty-free at T+0', mFree: '% of lines duty-free at T+0', mMfn: 'Average ad valorem MFN (%)',
-  noLines: 'dashed box: no tariff lines', topTitle: 'Top 20 export products to the EU', topDesc: 'EU imports from Indonesia in {y}, per CN8 line or summed per HS4 (4-digit). Click a row for details.', perCN8: 'Per CN8', perHS4: 'Per HS4', thHs4: 'HS4', thVf0: 'Value free T+0', thStgs: 'Categories', thTopLine: 'Largest CN8 line',
+  noLines: 'dashed box: no tariff lines', topTitle: 'Top 20 export products to the EU', topDesc: 'EU imports from Indonesia in {y}, per CN8 line or summed per HS4 (4-digit) and HS2 (chapter). Click a row for details.', perCN8: 'Per CN8', perHS4: 'Per HS4', perHS2: 'Per HS2', thHs4: 'HS4', thHs2: 'HS2', thShare: 'Share', thVf0: 'Value free T+0', thStgs: 'Categories', thTopLine: 'Largest CN8 line',
   chTitle: 'Chapters with the largest exports not duty-free at entry into force', chDesc: '{y} export value in lines that are not 0% at entry into force (B3–D, TRQ, X).',
   srchTitle: 'Search tariff lines', srchDesc: 'Type an HS/CN code (e.g. 1511 or 0306 1604) or an English/Indonesian keyword (e.g. shrimp, coffee, leather footwear). Click a row for details.',
   srchPh: 'HS code or keyword…', allStg: 'All categories', allCh: 'All chapters', sortVal: 'Sort: export value ↓', sortCode: 'Sort: HS code ↑', onlyPending: 'Only lines not 0% at entry into force',
@@ -556,10 +556,10 @@ Object.keys(I18N_X).forEach(lg => Object.assign(I18N[lg], I18N_X[lg], I18N_P[lg]
 const OVR = {
  id: { thCode: 'BTKI 2022', impDesc: 'Nilai impor {y} dibagi menurut status bea: MFN sudah 0% (CEPA tidak mengubah apa pun), baru 0% karena CEPA saat berlaku, turun bertahap, dan tetap MFN/kuota/MOP. Penyebut: impor yang cocok dengan pos tarif.',
   imp_none: 'tetap MFN / kuota / MOP (TRQ, X, MOP 50)', k6: 'nilai impor tetap MFN / kuota / MOP', stgDesc: 'Sebaran nilai impor atau jumlah pos per kategori. B5 50 digabung ke B5; MOP 50 ditampilkan terpisah.',
-  topDesc: 'Nilai ekspor EU ke Indonesia tahun {y}. Nilai per pos BTKI adalah pembagian rata dari HS6, jadi tampilan per HS4 lebih andal. Klik baris untuk detail.' },
+  topDesc: 'Nilai ekspor EU ke Indonesia tahun {y}. Nilai per pos BTKI adalah pembagian rata dari HS6, jadi tampilan per HS4 dan HS2 lebih andal. Klik baris untuk detail.' },
  en: { thCode: 'BTKI 2022', impDesc: '{y} imports split by duty status: MFN already 0% (CEPA changes nothing), newly 0% via CEPA at entry into force, phased down, and staying MFN/quota/MOP. Denominator: imports matched to tariff lines.',
   imp_none: 'stays MFN / quota / MOP (TRQ, X, MOP 50)', k6: 'of imports staying MFN / quota / MOP', stgDesc: 'Import value or tariff lines by category. B5 50 is merged into B5; MOP 50 is shown separately.',
-  topDesc: 'EU exports to Indonesia in {y}. Per-BTKI-line values are an even split of the HS6 value, so the HS4 view is more reliable. Click a row for details.' },
+  topDesc: 'EU exports to Indonesia in {y}. Per-BTKI-line values are an even split of the HS6 value, so the HS4 and HS2 views are more reliable. Click a row for details.' },
 };
 const DIRSUB = {
  id: [[/ekspor Indonesia ke EU/g, 'impor Indonesia dari EU'], [/Ekspor Indonesia ke EU/g, 'Impor Indonesia dari EU'], [/Ekspor ke EU/g, 'Impor dari EU'], [/ke EU/g, 'dari EU'], [/Ekspor/g, 'Impor'], [/ekspor/g, 'impor'],
@@ -831,7 +831,7 @@ function renderRingkasan() {
     tipF: d => `<b>${esc(d.label)}</b><br>${nf(d.n, 0)} ${t('lines')} · ${eur(d.vv)}<br><span class="muted small">${esc((modShort(d.g) || (d.g === 'TRQ' ? t('trqHint') : '')).slice(0, 220))}</span><br><span class="muted small">${t('clickOpen')}</span>` });
   renderHeat(); renderImpact();
   document.querySelectorAll('#topMode button').forEach(b => b.classList.toggle('on', b.dataset.m === topMode));
-  if (topMode === 'hs4') renderTopHs4(); else {
+  if (topMode !== 'cn8') renderTopHs(topMode === 'hs2' ? 2 : 4); else {
   const top = [...L].filter(l => l.v).sort((a, b) => b.v - a.v).slice(0, 20);
   $('#topProd').innerHTML = `<thead><tr><th>#</th><th>${t('thCode')}</th><th>${t('thDesc')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thChg')}</th><th class="num">${t('thMfn')}</th><th>${t('thStg')}</th><th>${t('thFreeAt')}</th><th class="num">${t('thSave')}</th></tr></thead><tbody>` +
     top.map((l, r) => { const ch = l.vPrev ? (l.v / l.vPrev - 1) * 100 : null; return `<tr class="click" data-i="${l.i}"><td class="muted">${r + 1}</td><td class="code">${cnFmt(l.cn)}</td><td class="trunc">${esc(l.desc)}</td><td class="num"><b>${eur(l.v)}</b></td><td class="num ${ch > 0 ? 'delta-up' : 'muted'}">${ch === null ? '–' : (ch >= 0 ? '+' : '') + nf(ch, 0) + '%'}</td><td class="num">${esc(l.base)}</td><td><span class="pill">${esc(l.stg)}</span></td><td class="small">${freeAtText(l)}</td><td class="num">${l.num ? eur(dutyMfn(l) - dutyAt(l, 0)) : '–'}</td></tr>`; }).join('') + '</tbody>';
@@ -851,13 +851,14 @@ function renderRingkasan() {
 document.querySelectorAll('#stgMode button').forEach(b => b.onclick = () => { stgMode = b.dataset.m; renderRingkasan(); });
 let topMode = 'cn8';
 document.querySelectorAll('#topMode button').forEach(b => b.onclick = () => { topMode = b.dataset.m; renderRingkasan(); });
-function renderTopHs4() {
-  const g = {}; L.forEach(l => { if (!l.v && !l.vPrev) return; (g[l.cn.slice(0, 4)] = g[l.cn.slice(0, 4)] || []).push(l); });
+function renderTopHs(n) {                                     // n = 4 (pos) atau 2 (bab)
+  const h2 = n === 2;
+  const g = {}; L.forEach(l => { if (!l.v && !l.vPrev) return; (g[l.cn.slice(0, n)] = g[l.cn.slice(0, n)] || []).push(l); });
   const rows = Object.entries(g).map(([k, ls]) => ({ k, ls, v: sum(ls, l => l.v), vp: sum(ls, l => l.vPrev), vf: sum(ls.filter(l => isFree(l, 0)), l => l.v),
     top: ls.reduce((a, b) => b.v > a.v ? b : a), stg: [...new Set(ls.filter(l => l.v).map(l => l.stg))] })).sort((a, b) => b.v - a.v).slice(0, 20);
-  $('#topProd').innerHTML = `<thead><tr><th>#</th><th>${t('thHs4')}</th><th>${t('chap')}</th><th class="num">${t('thExp', { y: LY })}</th><th class="num">${t('thChg')}</th><th class="num">${t('thVf0')}</th><th>${t('thStgs')}</th><th>${t('thTopLine')}</th></tr></thead><tbody>` +
-    rows.map((r, i) => { const ch = r.vp ? (r.v / r.vp - 1) * 100 : null; return `<tr class="click" data-k="${r.k}"><td class="muted">${i + 1}</td><td class="code">${r.k}</td><td class="small">${esc((chName[+r.k.slice(0, 2)] || '').slice(0, 50))}</td><td class="num"><b>${eur(r.v)}</b></td><td class="num ${ch > 0 ? 'delta-up' : 'muted'}">${ch === null ? '–' : (ch >= 0 ? '+' : '') + nf(ch, 0) + '%'}</td><td class="num">${r.v ? pc(r.vf, r.v) : '–'}</td><td>${r.stg.map(x => `<span class="pill">${esc(x)}</span>`).join(' ')}</td><td class="small"><span class="code">${cnFmt(r.top.cn)}</span> ${esc(r.top.desc.slice(0, 70))}${r.top.desc.length > 70 ? '…' : ''} · ${eur(r.top.v)}</td></tr>`; }).join('') + '</tbody>';
-  $('#topProd').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S.sort = 'value'; $('#fSort').value = 'value'; gotoSearch({ q: tr.dataset.k }); });
+  $('#topProd').innerHTML = `<thead><tr><th>#</th><th>${t(h2 ? 'thHs2' : 'thHs4')}</th><th>${t('chap')}</th><th class="num">${t('thExp', { y: LY })}</th>${h2 ? `<th class="num">${t('thShare')}</th>` : ''}<th class="num">${t('thChg')}</th><th class="num">${t('thVf0')}</th><th>${t('thStgs')}</th><th>${t('thTopLine')}</th></tr></thead><tbody>` +
+    rows.map((r, i) => { const ch = r.vp ? (r.v / r.vp - 1) * 100 : null; return `<tr class="click" data-k="${r.k}"><td class="muted">${i + 1}</td><td class="code">${r.k}</td><td class="small">${esc((chName[+r.k.slice(0, 2)] || '').slice(0, h2 ? 90 : 50))}</td><td class="num"><b>${eur(r.v)}</b></td>${h2 ? `<td class="num">${pc(r.v, TOT_LY)}</td>` : ''}<td class="num ${ch > 0 ? 'delta-up' : 'muted'}">${ch === null ? '–' : (ch >= 0 ? '+' : '') + nf(ch, 0) + '%'}</td><td class="num">${r.v ? pc(r.vf, r.v) : '–'}</td><td>${r.stg.map(x => `<span class="pill">${esc(x)}</span>`).join(' ')}</td><td class="small"><span class="code">${cnFmt(r.top.cn)}</span> ${esc(r.top.desc.slice(0, 70))}${r.top.desc.length > 70 ? '…' : ''} · ${eur(r.top.v)}</td></tr>`; }).join('') + '</tbody>';
+  $('#topProd').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S.sort = 'value'; $('#fSort').value = 'value'; gotoSearch(h2 ? { ch: +tr.dataset.k } : { q: tr.dataset.k }); });
 }
 const IMP = [
   { k: 'mfn0', f: l => l.already0, color: 'var(--muted-bar)' },
